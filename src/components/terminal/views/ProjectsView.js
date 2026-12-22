@@ -3,6 +3,81 @@ import { Line, Empty } from '../Line';
 import { LinkPreview } from '../../ui/link-preview';
 import { SpecialText } from '../../ui/special-text';
 
+// The other buffers keep their lines short (experience.md's longest is 77
+// characters), so every row on screen has a line number. One long <Line>
+// soft-wraps instead, into rows with a blank number column, so projects.tsx
+// keeps its lines within the same limit.
+const LINE_MAX = 77;
+
+// A description is one long string, so it is laid out the way a long string
+// is written in a real .tsx file: short strings joined with +, one per line.
+// 60 characters of text keep each row, with its indent, quotes and +, near
+// 70 characters: inside LINE_MAX.
+const DESC_WIDTH = 60;
+
+/**
+ * Splits a project's description into lines of at most DESC_WIDTH characters,
+ * breaking only at spaces and never inside the hover-link phrase. Each space
+ * stays at the end of its line, inside the quotes, so the lines join back into
+ * the exact description. Returns one array of { text, link } parts per line.
+ */
+const wrapDescription = ({ descBefore = '', descLinkText, descAfter = '' }) => {
+  const full = `${descBefore}${descLinkText || ''}${descAfter}`;
+  const linkStart = descBefore.length;
+  const linkEnd = linkStart + (descLinkText ? descLinkText.length : 0);
+
+  const chunks = [];
+  let start = 0;
+  for (let i = 0; i < full.length; i++) {
+    const canBreak = full[i] === ' ' && full[i + 1] !== ' ' && (i < linkStart || i >= linkEnd);
+    if (canBreak || i === full.length - 1) {
+      chunks.push([start, i + 1]);
+      start = i + 1;
+    }
+  }
+
+  const lines = [];
+  let line = null;
+  for (const [s, e] of chunks) {
+    if (line && full.slice(line[0], e).trimEnd().length > DESC_WIDTH) {
+      lines.push(line);
+      line = null;
+    }
+    line = line ? [line[0], e] : [s, e];
+  }
+  if (line) lines.push(line);
+
+  return lines.map(([s, e]) => {
+    if (!descLinkText) return [{ text: full.slice(s, e), link: false }];
+    return [
+      { text: full.slice(s, Math.min(e, linkStart)), link: false },
+      { text: full.slice(Math.max(s, linkStart), Math.min(e, linkEnd)), link: true },
+      { text: full.slice(Math.max(s, linkEnd), e), link: false },
+    ].filter((part) => part.text);
+  });
+};
+
+/**
+ * The technologies array stays on one line while it fits in LINE_MAX. Past
+ * that, its items move onto lines of their own. Returns null when it fits,
+ * otherwise the items in rows.
+ */
+const packTechnologies = (items) => {
+  const quoted = (list) => list.map((t) => `"${t}"`).join(', ');
+  if (`    technologies: [${quoted(items)}],`.length <= LINE_MAX) return null;
+  const rows = [];
+  let row = [];
+  for (const t of items) {
+    if (row.length && `      ${quoted([...row, t])},`.length > LINE_MAX) {
+      rows.push(row);
+      row = [];
+    }
+    row.push(t);
+  }
+  if (row.length) rows.push(row);
+  return rows;
+};
+
 const ProjectsView = ({ onRunTstyles }) => {
   const [linkReady, setLinkReady] = useState({});
   const projects = [
@@ -42,6 +117,17 @@ const ProjectsView = ({ onRunTstyles }) => {
   const l = () => ++n;
   let d = 0;
   const next = (step = 0.03) => { d += step; return d; };
+
+  const techRows = projects.map((project) => packTechnologies(project.technologies));
+  // indent goes in front of the first quote, so a wrapped row lines up.
+  const techItems = (list, indent = '') => list.map((t, i) => (
+    <React.Fragment key={i}>
+      <SpecialText speed={5} delay={next(0.01)} className="syn-string">{`${i === 0 ? indent : ''}"`}</SpecialText>
+      <SpecialText speed={5} delay={next(0.01)} className="syn-string">{t}</SpecialText>
+      <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"'}</SpecialText>
+      {i < list.length - 1 && <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">{', '}</SpecialText>}
+    </React.Fragment>
+  ));
 
   return (
     <div className="content-view">
@@ -115,34 +201,42 @@ const ProjectsView = ({ onRunTstyles }) => {
           </Line>
           <Line n={l()}>
             <SpecialText speed={5} delay={next(0.02)} className="syn-property">{'    description'}</SpecialText>
-            <SpecialText speed={5} delay={next(0.01)} className="syn-operator">{': '}</SpecialText>
-            <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"'}</SpecialText>
-            {project.descBefore && (
-              <SpecialText speed={6} delay={next(0.01)} className="syn-string">{project.descBefore}</SpecialText>
-            )}
-            {project.descLinkText ? (
-              <LinkPreview url={project.descLinkUrl} imageSrc={project.descLinkImg} width={project.descLinkWidth} height={project.descLinkHeight} newTab className="text-cyan-400 hover:text-cyan-300 cursor-pointer" disabled={!linkReady[idx]}>
-                <SpecialText speed={6} delay={next(0.01)} onComplete={() => setLinkReady(prev => ({...prev, [idx]: true}))}>{project.descLinkText}</SpecialText>
-              </LinkPreview>
-            ) : null}
-            <SpecialText speed={6} delay={next(0.01)} className="syn-string">{project.descAfter}</SpecialText>
-            <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"'}</SpecialText>
-            <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">,</SpecialText>
+            <SpecialText speed={5} delay={next(0.01)} className="syn-operator">:</SpecialText>
           </Line>
+          {wrapDescription(project).map((parts, i, lines) => (
+            <Line n={l()} key={`desc-${i}`}>
+              <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'      "'}</SpecialText>
+              {parts.map((part, j) => (part.link ? (
+                <LinkPreview key={j} url={project.descLinkUrl} imageSrc={project.descLinkImg} width={project.descLinkWidth} height={project.descLinkHeight} newTab className="text-cyan-400 hover:text-cyan-300 cursor-pointer" disabled={!linkReady[idx]}>
+                  <SpecialText speed={6} delay={next(0.01)} onComplete={() => setLinkReady(prev => ({...prev, [idx]: true}))}>{part.text}</SpecialText>
+                </LinkPreview>
+              ) : (
+                <SpecialText key={j} speed={6} delay={next(0.01)} className="syn-string">{part.text}</SpecialText>
+              )))}
+              <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"'}</SpecialText>
+              {i < lines.length - 1
+                ? <SpecialText speed={5} delay={next(0.01)} className="syn-operator">{' +'}</SpecialText>
+                : <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">,</SpecialText>}
+            </Line>
+          ))}
           <Line n={l()}>
             <SpecialText speed={5} delay={next(0.02)} className="syn-property">{'    technologies'}</SpecialText>
             <SpecialText speed={5} delay={next(0.01)} className="syn-operator">{': '}</SpecialText>
             <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">[</SpecialText>
-            {project.technologies.map((t, i) => (
-              <React.Fragment key={i}>
-                <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"'}</SpecialText>
-                <SpecialText speed={5} delay={next(0.01)} className="syn-string">{t}</SpecialText>
-                <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"'}</SpecialText>
-                {i < project.technologies.length - 1 && <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">{', '}</SpecialText>}
-              </React.Fragment>
-            ))}
-            <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">{'],'}</SpecialText>
+            {!techRows[idx] && techItems(project.technologies)}
+            {!techRows[idx] && <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">{'],'}</SpecialText>}
           </Line>
+          {techRows[idx] && techRows[idx].map((row, r) => (
+            <Line n={l()} key={`tech-${r}`}>
+              {techItems(row, '      ')}
+              <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">,</SpecialText>
+            </Line>
+          ))}
+          {techRows[idx] && (
+            <Line n={l()}>
+              <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">{'    ],'}</SpecialText>
+            </Line>
+          )}
           <Line n={l()}>
             <SpecialText speed={5} delay={next(0.02)} className="syn-property">{'    liveUrl'}</SpecialText>
             <SpecialText speed={5} delay={next(0.01)} className="syn-operator">{': '}</SpecialText>
