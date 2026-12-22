@@ -904,16 +904,26 @@
   font-family: var(--nvim-font, 'JetBrains Mono', 'Fira Code', 'Consolas', monospace);
   font-size: 14px;
   color: var(--nvim-fg);
-  transition: opacity 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
+/* The handover to the dashboard. Fading the whole loader out uncovered the
+   backdrop at full brightness for 150ms before the dashboard's overlay landed
+   on top of it in one frame, which read as a flash. Only the text fades; the
+   backing eases to the dashboard's own shade, so the last frame of the loader
+   and the first of the dashboard are the same picture. */
 .lazy-loader-fade {
+  background-color: var(--nvim-bg-overlay);
+}
+
+.lazy-loader-fade .lazy-loader-content {
   opacity: 0;
 }
 
 .lazy-loader-content {
   width: 420px;
   max-width: 90vw;
+  transition: opacity 0.15s ease;
 }
 
 .lazy-header {
