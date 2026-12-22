@@ -8,11 +8,18 @@ const ProjectsView = ({ onRunTstyles }) => {
   const projects = [
     {
       title: 'TerminalStyles - Terminal Theme Switcher',
-      descBefore: '',
-      descLinkText: null,
-      descLinkUrl: null,
-      descLinkImg: null,
-      descAfter: 'PowerShell module on the PowerShell Gallery that themes your terminal live. Arrow through 15 bundled styles previewing each one in the current tab, Enter keeps it and Esc reverts exactly how it was. Sets color scheme, cursor, font, opacity and background in one command, and installs coding fonts from their official sources. Works on Windows Terminal, Terminal.app, iTerm2 and anything speaking OSC sequences, styling zsh and bash as well as PowerShell.',
+      descBefore: 'PowerShell module on the PowerShell Gallery that ',
+      descLinkText: 'themes your terminal live',
+      descLinkUrl: 'https://github.com/fcreme/TerminalStyles',
+      // The picker demo from the repo's README, cut down for a hover card
+      // (the README's GIF is 6.5 MB, and the card preloads its image): only
+      // frames 9-48, where the picker previews each style. The frames either
+      // side show Capcom's Resident Evil footage, logo included, so they are
+      // left out rather than altered.
+      descLinkImg: '/tstyles-demo.webp',
+      descLinkWidth: 320,
+      descLinkHeight: 192,
+      descAfter: '. Arrow through 15 bundled styles previewing each one in the current tab, Enter keeps it and Esc reverts exactly how it was. Sets color scheme, cursor, font, opacity and background in one command, and installs coding fonts from their official sources. Works on Windows Terminal, Terminal.app, iTerm2 and anything speaking OSC sequences, styling zsh and bash as well as PowerShell.',
       technologies: ['PowerShell', 'Pester', 'ANSI / OSC', 'Windows Terminal', 'iTerm2'],
       tryCommand: ':tstyles',
       liveUrl: 'https://www.powershellgallery.com/packages/TerminalStyles',
@@ -114,7 +121,7 @@ const ProjectsView = ({ onRunTstyles }) => {
               <SpecialText speed={6} delay={next(0.01)} className="syn-string">{project.descBefore}</SpecialText>
             )}
             {project.descLinkText ? (
-              <LinkPreview url={project.descLinkUrl} imageSrc={project.descLinkImg} className="text-cyan-400 hover:text-cyan-300 cursor-pointer" disabled={!linkReady[idx]}>
+              <LinkPreview url={project.descLinkUrl} imageSrc={project.descLinkImg} width={project.descLinkWidth} height={project.descLinkHeight} newTab className="text-cyan-400 hover:text-cyan-300 cursor-pointer" disabled={!linkReady[idx]}>
                 <SpecialText speed={6} delay={next(0.01)} onComplete={() => setLinkReady(prev => ({...prev, [idx]: true}))}>{project.descLinkText}</SpecialText>
               </LinkPreview>
             ) : null}

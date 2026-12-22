@@ -29,6 +29,11 @@ the pixel-art pieces carry their artists' signatures (several are by
 [anasabdin](https://anasabdin.itch.io/)), and the film and game stills remain
 the property of their rights holders. Nothing here is claimed as original art.
 
+The hover preview on the TerminalStyles project, `public/tstyles-demo.webp`, is
+the middle of the picker demo from the same branch (`picker-demo.gif`, frames
+9-48: the stretch where the picker previews each style), re-encoded smaller for
+the card. It shows those same backdrops, and the same applies to it.
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -152,6 +157,7 @@ npm run deploy
 MIT — see [LICENSE](LICENSE). It covers the source code in this repository and
 nothing else.
 
-The backdrops in `src/assets/themes` are not covered and are not relicensed.
+The backdrops in `src/assets/themes` and the demo in `public/tstyles-demo.webp`
+are not covered and are not relicensed.
 They are other people's work, used here as decoration, and the rights stay with
 their artists and rights holders. See [Theme artwork](#theme-artwork) above.

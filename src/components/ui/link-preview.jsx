@@ -17,6 +17,7 @@ export const LinkPreview = ({
   width = 200,
   height = 125,
   disabled = false,
+  newTab = false,
 }) => {
   const [isOpen, setOpen] = React.useState(false);
 
@@ -51,6 +52,8 @@ export const LinkPreview = ({
           // pointerEvents below is what disables the trigger — keeping the href means
           // the link stays focusable while the text is still scrambling in.
           href={url || undefined}
+          target={newTab ? "_blank" : undefined}
+          rel={newTab ? "noopener noreferrer" : undefined}
           download={download}
           style={disabled ? { pointerEvents: 'none' } : undefined}>
           {children}
