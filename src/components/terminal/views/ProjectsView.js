@@ -7,60 +7,23 @@ const ProjectsView = ({ onRunTstyles }) => {
   const [linkReady, setLinkReady] = useState({});
   const projects = [
     {
-      title: 'Multi-Provider AI Chatbot - Reino Ceramicos',
-      descBefore: '',
-      descLinkText: null,
-      descLinkUrl: null,
-      descLinkImg: null,
-      descAfter: 'Internal AI chatbot built from scratch: multi-provider (Anthropic, Gemini) with ReactFlow fallback, tool parameterization, MCP connections and SAP HANA views. Includes token usage limiting, a bot configuration UI and an editor for user-built flows. Internal company tool, so there is no public demo or source.',
-      technologies: ['Anthropic', 'Gemini', 'MCP', 'ReactFlow', 'SAP HANA'],
-      liveUrl: null,
-      githubUrl: null,
-    },
-    {
-      title: 'Repokit - Repo-Aware Developer Assistant',
-      descBefore: '',
-      descLinkText: null,
-      descLinkUrl: null,
-      descLinkImg: null,
-      descAfter: "Go CLI that indexes a codebase, detects its tech stack and patterns, tracks dependencies, scores project health and scaffolds new components from templates following the project's conventions.",
-      technologies: ['Go', 'Cobra', 'SQLite'],
-      liveUrl: null,
-      githubUrl: 'https://github.com/fcreme/CLI',
-    },
-    {
       title: 'TerminalStyles - Terminal Theme Switcher',
-      descBefore: '',
-      descLinkText: null,
-      descLinkUrl: null,
-      descLinkImg: null,
-      descAfter: 'PowerShell module on the PowerShell Gallery that themes your terminal live. Arrow through 15 bundled styles previewing each one in the current tab, Enter keeps it and Esc reverts exactly how it was. Sets color scheme, cursor, font, opacity and background in one command, and installs coding fonts from their official sources. Works on Windows Terminal, Terminal.app, iTerm2 and anything speaking OSC sequences, styling zsh and bash as well as PowerShell.',
+      descBefore: 'PowerShell module on the PowerShell Gallery that ',
+      descLinkText: 'themes your terminal live',
+      descLinkUrl: 'https://github.com/fcreme/TerminalStyles',
+      // The picker demo from the repo's README, cut down for a hover card
+      // (the README's GIF is 6.5 MB, and the card preloads its image): only
+      // frames 9-48, where the picker previews each style. The frames either
+      // side show Capcom's Resident Evil footage, logo included, so they are
+      // left out rather than altered.
+      descLinkImg: '/tstyles-demo.webp',
+      descLinkWidth: 320,
+      descLinkHeight: 192,
+      descAfter: '. Arrow through 15 bundled styles previewing each one in the current tab, Enter keeps it and Esc reverts exactly how it was. Sets color scheme, cursor, font, opacity and background in one command, and installs coding fonts from their official sources. Works on Windows Terminal, Terminal.app, iTerm2 and anything speaking OSC sequences, styling zsh and bash as well as PowerShell.',
       technologies: ['PowerShell', 'Pester', 'ANSI / OSC', 'Windows Terminal', 'iTerm2'],
       tryCommand: ':tstyles',
       liveUrl: 'https://www.powershellgallery.com/packages/TerminalStyles',
       githubUrl: 'https://github.com/fcreme/TerminalStyles',
-    },
-    {
-      title: 'TIDE Active - Personal Brand',
-      descBefore: '',
-      descLinkText: 'Personal brand website',
-      descLinkUrl: 'https://tideactive.com/',
-      descLinkImg: '/tide2.webp',
-      descAfter: ' for fitness and lifestyle trainer. Complete platform with modern design, responsive and optimized for conversion.',
-      technologies: ['React', 'Next.js', 'Tailwind CSS', 'Framer Motion'],
-      liveUrl: 'https://tideactive.com/',
-      githubUrl: 'https://github.com/fcreme/tideactive-personal-brand',
-    },
-    {
-      title: 'OnChain - DeFi Interface',
-      descBefore: '',
-      descLinkText: 'Modern DeFi interface',
-      descLinkUrl: null,
-      descLinkImg: '/onchain.webp',
-      descAfter: ' for interacting with ERC20 tokens on Ethereum Sepolia testnet. Multi-wallet connectivity, real-time balances, token transfers, approvals and minting with glassmorphism UI.',
-      technologies: ['React', 'TypeScript', 'Wagmi', 'RainbowKit', 'Material-UI', 'Zustand'],
-      liveUrl: null,
-      githubUrl: 'https://github.com/fcreme/OnChainApp',
     },
     {
       title: 'Digital Wounds - Atmospheric Experience',
@@ -158,7 +121,7 @@ const ProjectsView = ({ onRunTstyles }) => {
               <SpecialText speed={6} delay={next(0.01)} className="syn-string">{project.descBefore}</SpecialText>
             )}
             {project.descLinkText ? (
-              <LinkPreview url={project.descLinkUrl} imageSrc={project.descLinkImg} className="text-cyan-400 hover:text-cyan-300 cursor-pointer" disabled={!linkReady[idx]}>
+              <LinkPreview url={project.descLinkUrl} imageSrc={project.descLinkImg} width={project.descLinkWidth} height={project.descLinkHeight} newTab className="text-cyan-400 hover:text-cyan-300 cursor-pointer" disabled={!linkReady[idx]}>
                 <SpecialText speed={6} delay={next(0.01)} onComplete={() => setLinkReady(prev => ({...prev, [idx]: true}))}>{project.descLinkText}</SpecialText>
               </LinkPreview>
             ) : null}
