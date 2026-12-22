@@ -145,7 +145,6 @@ def build(scheme, entry, name):
         '--nvim-mode-normal': syn('brightBlue', 4.0),
         '--nvim-mode-insert': syn('brightGreen', 4.0),
         '--nvim-error': syn('brightRed', 4.0),
-        '--nvim-dashboard-ascii': syn('brightBlue', 4.5),
         '--nvim-lazy-title': syn('brightPurple', 4.0),
         '--nvim-lazy-loading': syn('brightYellow', 4.0),
         '--nvim-submit-hover': syn('brightCyan', 4.5),

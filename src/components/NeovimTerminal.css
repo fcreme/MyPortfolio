@@ -57,7 +57,6 @@
   --nvim-mode-normal: #3b82f6;
   --nvim-mode-insert: #4ade80;
   --nvim-error: #f87171;
-  --nvim-dashboard-ascii: #60a5fa;
   --nvim-lazy-title: #c084fc;
   --nvim-lazy-loading: #fbbf24;
   --nvim-submit-hover: #93c5fd;
@@ -121,7 +120,6 @@
   --nvim-mode-normal: #83a598;
   --nvim-mode-insert: #b8bb26;
   --nvim-error: #fb4934;
-  --nvim-dashboard-ascii: #fabd2f;
   --nvim-lazy-title: #d3869b;
   --nvim-lazy-loading: #fabd2f;
   --nvim-submit-hover: #8ec07c;
@@ -185,7 +183,6 @@
   --nvim-mode-normal: #89b4fa;
   --nvim-mode-insert: #a6e3a1;
   --nvim-error: #f38ba8;
-  --nvim-dashboard-ascii: #89b4fa;
   --nvim-lazy-title: #cba6f7;
   --nvim-lazy-loading: #f9e2af;
   --nvim-submit-hover: #89dceb;
@@ -1055,33 +1052,12 @@
   margin: auto;
 }
 
-.dashboard-ascii {
-  margin-bottom: 8px;
-  text-align: center;
-}
-
-.dashboard-ascii-line {
-  font-size: 11px;
-  line-height: 1.15;
-  color: var(--nvim-dashboard-ascii);
-  white-space: pre;
-  letter-spacing: 0px;
-}
-
-.dashboard-subtitle {
-  color: var(--nvim-fg-subtle);
-  font-size: 14px;
-  margin-bottom: 32px;
-  letter-spacing: 1px;
-}
-
 .dashboard-actions {
   display: flex;
   flex-direction: column;
   gap: 4px;
   width: 100%;
   max-width: 360px;
-  margin-bottom: 24px;
 }
 
 .dashboard-action {
@@ -1122,22 +1098,6 @@
 
 .dashboard-action-desc {
   color: var(--nvim-fg-subtle);
-}
-
-.dashboard-tildes {
-  width: 100%;
-  max-width: 360px;
-  margin-bottom: 16px;
-}
-
-.dashboard-tildes .tilde-line {
-  padding-left: 12px;
-}
-
-.dashboard-footer {
-  color: var(--nvim-fg-dimmest);
-  font-size: 12px;
-  letter-spacing: 0.5px;
 }
 
 /* ===== TELESCOPE ===== */
@@ -1472,45 +1432,19 @@
 
 /* ===== LAPTOP HEIGHT ===== */
 @media (max-height: 800px) {
-  .dashboard-ascii-line {
-    font-size: 9px;
-    line-height: 1.1;
-  }
-
-  .dashboard-subtitle {
-    margin-bottom: 20px;
-    font-size: 13px;
-  }
-
   .dashboard-actions {
     gap: 2px;
-    margin-bottom: 16px;
   }
 
   .dashboard-action {
     padding: 4px 12px;
     font-size: 13px;
   }
-
-  .dashboard-tildes {
-    margin-bottom: 8px;
-  }
 }
 
 @media (max-height: 650px) {
-  .dashboard-ascii-line {
-    font-size: 7px;
-    line-height: 1.05;
-  }
-
-  .dashboard-subtitle {
-    margin-bottom: 14px;
-    font-size: 12px;
-  }
-
   .dashboard-actions {
     gap: 1px;
-    margin-bottom: 10px;
   }
 
   .dashboard-action {
@@ -1581,10 +1515,6 @@
     padding-right: 10px;
   }
 
-  .dashboard-ascii-line {
-    font-size: 10px;
-  }
-
   .dashboard-action {
     font-size: 13px;
   }
@@ -1631,10 +1561,6 @@
     min-width: 30px;
     padding-right: 8px;
     font-size: 11px;
-  }
-
-  .dashboard-ascii-line {
-    font-size: 8px;
   }
 
   .dashboard-action {
