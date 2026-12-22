@@ -61,7 +61,6 @@
   --nvim-mode-normal: #a8c5e8;
   --nvim-mode-insert: #9ec99e;
   --nvim-error: #ff3d5a;
-  --nvim-dashboard-ascii: #a8c5e8;
   --nvim-lazy-title: #ff85b8;
   --nvim-lazy-loading: #f4d87a;
   --nvim-submit-hover: #d4ddf0;
@@ -123,7 +122,6 @@
   --nvim-mode-normal: #6ed5ff;
   --nvim-mode-insert: #7df0c4;
   --nvim-error: #ff7b8a;
-  --nvim-dashboard-ascii: #6ed5ff;
   --nvim-lazy-title: #dbb8ff;
   --nvim-lazy-loading: #ffd4a8;
   --nvim-submit-hover: #a8e5ff;
@@ -185,7 +183,6 @@
   --nvim-mode-normal: #5aa5f0;
   --nvim-mode-insert: #88b56a;
   --nvim-error: #e0a088;
-  --nvim-dashboard-ascii: #5aa5f0;
   --nvim-lazy-title: #c8d0e0;
   --nvim-lazy-loading: #c8d49a;
   --nvim-submit-hover: #88c0e0;
@@ -247,7 +244,6 @@
   --nvim-mode-normal: #5a98d8;
   --nvim-mode-insert: #88c890;
   --nvim-error: #c87080;
-  --nvim-dashboard-ascii: #5a98d8;
   --nvim-lazy-title: #9088b8;
   --nvim-lazy-loading: #d8c068;
   --nvim-submit-hover: #88c0d8;
@@ -309,7 +305,6 @@
   --nvim-mode-normal: #7a8a5e;
   --nvim-mode-insert: #a8bf66;
   --nvim-error: #d4825c;
-  --nvim-dashboard-ascii: #7a8a5e;
   --nvim-lazy-title: #b8966a;
   --nvim-lazy-loading: #f4c948;
   --nvim-submit-hover: #c8d4a0;
@@ -371,7 +366,6 @@
   --nvim-mode-normal: #6890ff;
   --nvim-mode-insert: #80e8a8;
   --nvim-error: #ff8068;
-  --nvim-dashboard-ascii: #6890ff;
   --nvim-lazy-title: #c0a0f0;
   --nvim-lazy-loading: #ffe860;
   --nvim-submit-hover: #80e0f0;
@@ -433,7 +427,6 @@
   --nvim-mode-normal: #c7d2fe;
   --nvim-mode-insert: #c9f5e0;
   --nvim-error: #ffb3c1;
-  --nvim-dashboard-ascii: #c7d2fe;
   --nvim-lazy-title: #ddd6fe;
   --nvim-lazy-loading: #ffe4c2;
   --nvim-submit-hover: #dbeafe;
@@ -495,7 +488,6 @@
   --nvim-mode-normal: #88a8c0;
   --nvim-mode-insert: #88c0a8;
   --nvim-error: #d06070;
-  --nvim-dashboard-ascii: #88a8c0;
   --nvim-lazy-title: #d0a8d8;
   --nvim-lazy-loading: #d8b888;
   --nvim-submit-hover: #b0c8d8;
@@ -557,7 +549,6 @@
   --nvim-mode-normal: #60a8ff;
   --nvim-mode-insert: #60f0a8;
   --nvim-error: #ff6098;
-  --nvim-dashboard-ascii: #60a8ff;
   --nvim-lazy-title: #ff80d8;
   --nvim-lazy-loading: #ffe860;
   --nvim-submit-hover: #80f0f0;
@@ -619,7 +610,6 @@
   --nvim-mode-normal: #88b0e0;
   --nvim-mode-insert: #88f0a8;
   --nvim-error: #d86850;
-  --nvim-dashboard-ascii: #88b0e0;
   --nvim-lazy-title: #a890c0;
   --nvim-lazy-loading: #ffe890;
   --nvim-submit-hover: #b0d8e8;
@@ -681,7 +671,6 @@
   --nvim-mode-normal: #9ca0cc;
   --nvim-mode-insert: #7aa868;
   --nvim-error: #c87878;
-  --nvim-dashboard-ascii: #9ca0cc;
   --nvim-lazy-title: #a89ac8;
   --nvim-lazy-loading: #c8b850;
   --nvim-submit-hover: #a8c5d8;
@@ -743,7 +732,6 @@
   --nvim-mode-normal: #6a90b8;
   --nvim-mode-insert: #98b098;
   --nvim-error: #e89880;
-  --nvim-dashboard-ascii: #6a90b8;
   --nvim-lazy-title: #c8a8c0;
   --nvim-lazy-loading: #ffd8a0;
   --nvim-submit-hover: #b0c8d8;
@@ -805,7 +793,6 @@
   --nvim-mode-normal: #9ab8b8;
   --nvim-mode-insert: #8eae8e;
   --nvim-error: #c87878;
-  --nvim-dashboard-ascii: #9ab8b8;
   --nvim-lazy-title: #aa9aaa;
   --nvim-lazy-loading: #c8b898;
   --nvim-submit-hover: #a8b9b9;
@@ -867,7 +854,6 @@
   --nvim-mode-normal: #60a8ff;
   --nvim-mode-insert: #60f0a8;
   --nvim-error: #ff5090;
-  --nvim-dashboard-ascii: #60a8ff;
   --nvim-lazy-title: #ff60d0;
   --nvim-lazy-loading: #ffe860;
   --nvim-submit-hover: #80f0f0;
@@ -929,7 +915,6 @@
   --nvim-mode-normal: #9b8e70;
   --nvim-mode-insert: #8eae8e;
   --nvim-error: #e04848;
-  --nvim-dashboard-ascii: #9b8e70;
   --nvim-lazy-title: #b85050;
   --nvim-lazy-loading: #d4b888;
   --nvim-submit-hover: #c8b898;
