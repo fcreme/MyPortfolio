@@ -20,7 +20,8 @@ import HelpView from './terminal/views/HelpView';
 import { findFile } from './terminal/files';
 import { isTypingTarget } from './terminal/keyboard';
 import TStyles from './terminal/TStyles';
-import { isTheme, DEFAULT_THEME } from './terminal/themes';
+import Backdrop from './terminal/Backdrop';
+import { isTheme, themeById, DEFAULT_THEME } from './terminal/themes';
 // Cascadia Code is what every TerminalStyles style names as its font. The
 // variable build carries 200-700 in one file, and unicode-range means only the
 // latin subset (47 KB) is fetched for this page.
@@ -501,6 +502,8 @@ const NeovimTerminal = () => {
 
   const cursorValue = useMemo(() => ({ cursorLine }), [cursorLine]);
 
+  const active = themeById(theme);
+
   const renderView = () => {
     const props = { onNavigate: handleSelectFile };
 
@@ -537,7 +540,13 @@ const NeovimTerminal = () => {
 
   return (
     <div className="nvim-bg-wrapper" data-theme={theme}>
-      <div className="nvim-bg-gif" />
+      {/* While the picker is open, a backdrop loads only once the highlight rests. */}
+      <Backdrop
+        src={active.backdrop}
+        opacity={active.backdropOpacity}
+        position={active.backdropPosition}
+        settleMs={tstylesOpen ? 200 : 0}
+      />
       <div className="nvim-bg-tint" />
 
       {appPhase === 'loading' && (

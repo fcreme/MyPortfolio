@@ -111,7 +111,7 @@ def backdrop_file(name):
 
 def build(style):
     """One entry of tstyles-palettes.json's `styles` -> {CSS variable: value}."""
-    scheme, name = style['scheme'], style['name']
+    scheme = style['scheme']
     S = {k: rgb(v) for k, v in scheme.items() if isinstance(v, str) and v.startswith('#')}
     bg, fg = S['background'], S['foreground']
     fg = readable(fg, bg, 7.0)
@@ -129,10 +129,6 @@ def build(style):
     # Every bundled style asks for Cascadia Code in its theme.json, so use it
     # and fall back to the site's own stack if the webfont has not arrived.
     face = "'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace"
-    bg_opacity = style['theme']['backgroundImageOpacity']
-    # The artwork each style pairs itself with: the animated GIF (or PNG) it
-    # ships -- a still frame is not what the style is.
-    bg_image = f"url(../assets/themes/{backdrop_file(name)})"
     # A wash in the theme's own colours over the background image, so switching
     # style changes the whole page rather than only the text on top of it.
     accent = readable(blue, bg, 3.0)
@@ -146,8 +142,6 @@ def build(style):
     return {
         '--nvim-font': face,
         '--nvim-font-weight': weight,
-        '--nvim-bg-image': bg_image,
-        '--nvim-bg-image-opacity': f'{bg_opacity}',
         '--nvim-bg-tint': tint,
         '--nvim-bg': hexs(bg),
         '--nvim-bg-transparent': rgba(bg, 0.75),

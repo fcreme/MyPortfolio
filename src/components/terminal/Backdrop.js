@@ -1,0 +1,111 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion } from '../../lib/usePrefersReducedMotion';
+
+// The opacity transition on .nvim-backdrop-layer.
+const FADE_MS = 150;
+
+/**
+ * The picture behind the whole window, swapped so that a theme change never
+ * shows a dark frame: the old picture stays up until the new one has loaded,
+ * the new one fades in on top of it, and only then does the old one go. While
+ * the style picker is open a change first waits `settleMs` for the highlight
+ * to rest, so arrowing past a style downloads nothing.
+ *
+ * Layers run bottom to top. The top one is `entering` (on top at opacity 0,
+ * waiting a frame so the fade has a 0 to start from) or `shown`; the ones under
+ * a shown top are dropped once its fade is over. A newer change cancels a swap
+ * that is still waiting or loading, but never one already on screen.
+ */
+const Backdrop = ({ src, opacity, position, settleMs }) => {
+  const reducedMotion = usePrefersReducedMotion();
+  const [layers, setLayers] = useState(() => [{ id: 0, src, opacity, position, state: 'shown' }]);
+  const nextId = useRef(1);
+  // The top layer's picture, updated the moment a layer is added.
+  const topSrc = useRef(src);
+  // A load lands after later renders, so it reads the props from here.
+  const latest = useRef({ opacity, position, settleMs, reducedMotion });
+  useEffect(() => {
+    latest.current = { opacity, position, settleMs, reducedMotion };
+  });
+
+  useEffect(() => {
+    if (src === topSrc.current) return undefined;
+    let cancelled = false;
+    let img = null;
+
+    const land = () => {
+      if (cancelled) return;
+      img = null;
+      const { opacity: o, position: p, reducedMotion: still } = latest.current;
+      const layer = { id: nextId.current++, src, opacity: o, position: p, state: still ? 'shown' : 'entering' };
+      topSrc.current = src;
+      setLayers((prev) => (still ? [layer] : [...prev, layer]));
+    };
+    const load = () => {
+      img = new Image();
+      img.src = src;
+      img.decode().then(land, land); // a picture that fails to decode is shown anyway
+    };
+
+    let timer = null;
+    if (latest.current.settleMs > 0) timer = setTimeout(load, latest.current.settleMs);
+    else load();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (img) img.removeAttribute('src'); // stops the download
+    };
+  }, [src]);
+
+  // The same picture with a new opacity or position: change the top layer in place.
+  useEffect(() => {
+    setLayers((prev) => {
+      const last = prev[prev.length - 1];
+      if (last.src !== src || (last.opacity === opacity && last.position === position)) return prev;
+      return [...prev.slice(0, -1), { ...last, opacity, position }];
+    });
+  }, [src, opacity, position]);
+
+  const top = layers[layers.length - 1];
+
+  useEffect(() => {
+    if (top.state !== 'entering') return undefined;
+    const frame = requestAnimationFrame(() => {
+      setLayers((prev) => prev.map((l) => (l.id === top.id ? { ...l, state: 'shown' } : l)));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [top.id, top.state]);
+
+  // The fade timer starts only once the top layer is shown: if its frame never
+  // comes (a background tab), the old picture stays up rather than leaving none.
+  useEffect(() => {
+    if (top.state !== 'shown' || layers.length === 1) return undefined;
+    const timer = setTimeout(() => {
+      setLayers((prev) => {
+        const i = prev.findIndex((l) => l.id === top.id);
+        return i > 0 ? prev.slice(i) : prev;
+      });
+    }, FADE_MS);
+    return () => clearTimeout(timer);
+  }, [top.id, top.state, layers.length]);
+
+  return (
+    <>
+      {layers.map((layer) => (
+        <div
+          key={layer.id}
+          className="nvim-backdrop-layer"
+          data-src={layer.src}
+          data-state={layer.state}
+          style={{
+            backgroundImage: `url("${layer.src}")`,
+            backgroundPosition: layer.position,
+            opacity: layer.state === 'entering' ? 0 : layer.opacity,
+          }}
+        />
+      ))}
+    </>
+  );
+};
+
+export default Backdrop;

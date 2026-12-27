@@ -7,8 +7,6 @@
 [data-theme="christmas"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/christmas.gif);
-  --nvim-bg-image-opacity: 0.45;
   --nvim-bg-tint: linear-gradient(155deg, rgba(5, 10, 22, 0.28) 0%, rgba(42, 66, 92, 0.34) 55%, rgba(5, 10, 22, 0.5) 100%);
   --nvim-bg: #050a16;
   --nvim-bg-transparent: rgba(5, 10, 22, 0.75);
@@ -74,8 +72,6 @@
 [data-theme="eva"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/eva.gif);
-  --nvim-bg-image-opacity: 0.35;
   --nvim-bg-tint: linear-gradient(155deg, rgba(10, 0, 6, 0.28) 0%, rgba(57, 59, 74, 0.34) 55%, rgba(10, 0, 6, 0.5) 100%);
   --nvim-bg: #0a0006;
   --nvim-bg-transparent: rgba(10, 0, 6, 0.75);
@@ -141,8 +137,6 @@
 [data-theme="ex-machina"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/ex-machina.gif);
-  --nvim-bg-image-opacity: 0.35;
   --nvim-bg-tint: linear-gradient(155deg, rgba(2, 6, 13, 0.28) 0%, rgba(34, 68, 86, 0.34) 55%, rgba(2, 6, 13, 0.5) 100%);
   --nvim-bg: #02060d;
   --nvim-bg-transparent: rgba(2, 6, 13, 0.75);
@@ -208,8 +202,6 @@
 [data-theme="forest"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/forest.gif);
-  --nvim-bg-image-opacity: 0.45;
   --nvim-bg-tint: linear-gradient(155deg, rgba(10, 24, 32, 0.28) 0%, rgba(34, 66, 94, 0.34) 55%, rgba(10, 24, 32, 0.5) 100%);
   --nvim-bg: #0a1820;
   --nvim-bg-transparent: rgba(10, 24, 32, 0.75);
@@ -275,8 +267,6 @@
 [data-theme="garden-rain"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/garden-rain.gif);
-  --nvim-bg-image-opacity: 0.4;
   --nvim-bg-tint: linear-gradient(155deg, rgba(20, 32, 40, 0.28) 0%, rgba(41, 68, 93, 0.34) 55%, rgba(20, 32, 40, 0.5) 100%);
   --nvim-bg: #142028;
   --nvim-bg-transparent: rgba(20, 32, 40, 0.75);
@@ -342,8 +332,6 @@
 [data-theme="gitbash"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image: url(../assets/themes/gitbash.png);
-  --nvim-bg-image-opacity: 1.0;
   --nvim-bg-tint: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(178, 207, 236, 0.34) 55%, rgba(255, 255, 255, 0.5) 100%);
   --nvim-bg: #ffffff;
   --nvim-bg-transparent: rgba(255, 255, 255, 0.75);
@@ -409,8 +397,6 @@
 [data-theme="golden-forest"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/golden-forest.gif);
-  --nvim-bg-image-opacity: 0.55;
   --nvim-bg-tint: linear-gradient(155deg, rgba(13, 17, 8, 0.28) 0%, rgba(46, 53, 34, 0.34) 55%, rgba(13, 17, 8, 0.5) 100%);
   --nvim-bg: #0d1108;
   --nvim-bg-transparent: rgba(13, 17, 8, 0.75);
@@ -476,8 +462,6 @@
 [data-theme="kitty"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/kitty.gif);
-  --nvim-bg-image-opacity: 0.35;
   --nvim-bg-tint: linear-gradient(155deg, rgba(26, 22, 34, 0.28) 0%, rgba(78, 78, 100, 0.34) 55%, rgba(26, 22, 34, 0.5) 100%);
   --nvim-bg: #1a1622;
   --nvim-bg-transparent: rgba(26, 22, 34, 0.75);
@@ -543,8 +527,6 @@
 [data-theme="koholint"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image: url(../assets/themes/koholint.gif);
-  --nvim-bg-image-opacity: 0.3;
   --nvim-bg-tint: linear-gradient(155deg, rgba(24, 32, 152, 0.28) 0%, rgba(58, 68, 181, 0.34) 55%, rgba(24, 32, 152, 0.5) 100%);
   --nvim-bg: #182098;
   --nvim-bg-transparent: rgba(24, 32, 152, 0.75);
@@ -610,8 +592,6 @@
 [data-theme="lain"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/lain.gif);
-  --nvim-bg-image-opacity: 0.4;
   --nvim-bg-tint: linear-gradient(155deg, rgba(8, 8, 15, 0.28) 0%, rgba(46, 56, 68, 0.34) 55%, rgba(8, 8, 15, 0.5) 100%);
   --nvim-bg: #08080f;
   --nvim-bg-transparent: rgba(8, 8, 15, 0.75);
@@ -677,8 +657,6 @@
 [data-theme="marquee"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/marquee.gif);
-  --nvim-bg-image-opacity: 0.55;
   --nvim-bg-tint: linear-gradient(155deg, rgba(0, 0, 0, 0.28) 0%, rgba(29, 50, 76, 0.34) 55%, rgba(0, 0, 0, 0.5) 100%);
   --nvim-bg: #000000;
   --nvim-bg-transparent: rgba(0, 0, 0, 0.75);
@@ -744,8 +722,6 @@
 [data-theme="neon-rain"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/neon-rain.gif);
-  --nvim-bg-image-opacity: 0.4;
   --nvim-bg-tint: linear-gradient(155deg, rgba(12, 24, 40, 0.28) 0%, rgba(49, 70, 95, 0.34) 55%, rgba(12, 24, 40, 0.5) 100%);
   --nvim-bg: #0c1828;
   --nvim-bg-transparent: rgba(12, 24, 40, 0.75);
@@ -811,8 +787,6 @@
 [data-theme="octopus"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/octopus.gif);
-  --nvim-bg-image-opacity: 0.45;
   --nvim-bg-tint: linear-gradient(155deg, rgba(3, 12, 24, 0.28) 0%, rgba(34, 64, 84, 0.34) 55%, rgba(3, 12, 24, 0.5) 100%);
   --nvim-bg: #030c18;
   --nvim-bg-transparent: rgba(3, 12, 24, 0.75);
@@ -878,8 +852,6 @@
 [data-theme="phosphor"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image: url(../assets/themes/phosphor.png);
-  --nvim-bg-image-opacity: 1.0;
   --nvim-bg-tint: linear-gradient(155deg, rgba(2, 13, 2, 0.28) 0%, rgba(30, 74, 44, 0.34) 55%, rgba(2, 13, 2, 0.5) 100%);
   --nvim-bg: #020d02;
   --nvim-bg-transparent: rgba(2, 13, 2, 0.75);
@@ -945,8 +917,6 @@
 [data-theme="rain"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image: url(../assets/themes/rain.gif);
-  --nvim-bg-image-opacity: 0.4;
   --nvim-bg-tint: linear-gradient(155deg, rgba(42, 46, 72, 0.28) 0%, rgba(76, 80, 112, 0.34) 55%, rgba(42, 46, 72, 0.5) 100%);
   --nvim-bg: #2a2e48;
   --nvim-bg-transparent: rgba(42, 46, 72, 0.75);
@@ -1012,8 +982,6 @@
 [data-theme="skyline"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image: url(../assets/themes/skyline.gif);
-  --nvim-bg-image-opacity: 0.38;
   --nvim-bg-tint: linear-gradient(155deg, rgba(19, 0, 71, 0.28) 0%, rgba(13, 45, 126, 0.34) 55%, rgba(19, 0, 71, 0.5) 100%);
   --nvim-bg: #130047;
   --nvim-bg-transparent: rgba(19, 0, 71, 0.75);
@@ -1079,8 +1047,6 @@
 [data-theme="snowday"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/snowday.gif);
-  --nvim-bg-image-opacity: 0.45;
   --nvim-bg-tint: linear-gradient(155deg, rgba(21, 36, 58, 0.28) 0%, rgba(46, 68, 96, 0.34) 55%, rgba(21, 36, 58, 0.5) 100%);
   --nvim-bg: #15243a;
   --nvim-bg-transparent: rgba(21, 36, 58, 0.75);
@@ -1146,8 +1112,6 @@
 [data-theme="sober"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image: url(../assets/themes/sober.png);
-  --nvim-bg-image-opacity: 1.0;
   --nvim-bg-tint: linear-gradient(155deg, rgba(10, 10, 10, 0.28) 0%, rgba(53, 62, 62, 0.34) 55%, rgba(10, 10, 10, 0.5) 100%);
   --nvim-bg: #0a0a0a;
   --nvim-bg-transparent: rgba(10, 10, 10, 0.75);
@@ -1213,8 +1177,6 @@
 [data-theme="tombraider"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/tombraider.gif);
-  --nvim-bg-image-opacity: 0.55;
   --nvim-bg-tint: linear-gradient(155deg, rgba(0, 0, 0, 0.28) 0%, rgba(29, 50, 76, 0.34) 55%, rgba(0, 0, 0, 0.5) 100%);
   --nvim-bg: #000000;
   --nvim-bg-transparent: rgba(0, 0, 0, 0.75);
@@ -1280,8 +1242,6 @@
 [data-theme="umbrella"] {
   --nvim-font: 'Cascadia Code Variable', 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 600;
-  --nvim-bg-image: url(../assets/themes/umbrella.gif);
-  --nvim-bg-image-opacity: 0.35;
   --nvim-bg-tint: linear-gradient(155deg, rgba(10, 8, 8, 0.28) 0%, rgba(54, 48, 39, 0.34) 55%, rgba(10, 8, 8, 0.5) 100%);
   --nvim-bg: #0a0808;
   --nvim-bg-transparent: rgba(10, 8, 8, 0.75);

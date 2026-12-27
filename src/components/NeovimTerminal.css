@@ -1,9 +1,7 @@
 /* ===== THEME DEFINITIONS ===== */
 [data-theme="tokyonight"] {
-  --nvim-bg-image: url(../assets/themes/residentevil.webp);
   --nvim-font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image-opacity: 1;
   --nvim-bg-tint: linear-gradient(155deg, rgba(15, 15, 30, 0.42) 0%, rgba(30, 41, 80, 0.5) 55%, rgba(15, 15, 30, 0.66) 100%);
   --nvim-bg: #0f0f1e;
   --nvim-bg-transparent: rgba(15, 15, 30, 0.75);
@@ -60,13 +58,17 @@
   --nvim-lazy-title: #c084fc;
   --nvim-lazy-loading: #fbbf24;
   --nvim-submit-hover: #93c5fd;
+  --tstyles-yellow: var(--nvim-function);
+  --tstyles-gray: var(--nvim-fg-current);
+  --tstyles-cyan: var(--nvim-type);
+  --tstyles-green: var(--nvim-string);
+  --tstyles-hint: var(--nvim-fg-dim);
+  --tstyles-cursor: var(--nvim-cursor-bg);
 }
 
 [data-theme="gruvbox"] {
-  --nvim-bg-image: url(../assets/themes/residentevil.webp);
   --nvim-font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image-opacity: 1;
   --nvim-bg-tint: linear-gradient(155deg, rgba(40, 40, 40, 0.42) 0%, rgba(69, 63, 47, 0.5) 55%, rgba(40, 40, 40, 0.66) 100%);
   --nvim-bg: #282828;
   --nvim-bg-transparent: rgba(40, 40, 40, 0.75);
@@ -123,13 +125,17 @@
   --nvim-lazy-title: #d3869b;
   --nvim-lazy-loading: #fabd2f;
   --nvim-submit-hover: #8ec07c;
+  --tstyles-yellow: var(--nvim-function);
+  --tstyles-gray: var(--nvim-fg-current);
+  --tstyles-cyan: var(--nvim-type);
+  --tstyles-green: var(--nvim-string);
+  --tstyles-hint: var(--nvim-fg-dim);
+  --tstyles-cursor: var(--nvim-cursor-bg);
 }
 
 [data-theme="catppuccin"] {
-  --nvim-bg-image: url(../assets/themes/residentevil.webp);
   --nvim-font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image-opacity: 1;
   --nvim-bg-tint: linear-gradient(155deg, rgba(30, 30, 46, 0.42) 0%, rgba(52, 60, 92, 0.5) 55%, rgba(30, 30, 46, 0.66) 100%);
   --nvim-bg: #1e1e2e;
   --nvim-bg-transparent: rgba(30, 30, 46, 0.75);
@@ -186,6 +192,12 @@
   --nvim-lazy-title: #cba6f7;
   --nvim-lazy-loading: #f9e2af;
   --nvim-submit-hover: #89dceb;
+  --tstyles-yellow: var(--nvim-function);
+  --tstyles-gray: var(--nvim-fg-current);
+  --tstyles-cyan: var(--nvim-type);
+  --tstyles-green: var(--nvim-string);
+  --tstyles-hint: var(--nvim-fg-dim);
+  --tstyles-cursor: var(--nvim-cursor-bg);
 }
 
 /* ===== GIF BACKGROUND WRAPPER ===== */
@@ -200,19 +212,24 @@
   overflow: hidden;
 }
 
-.nvim-bg-gif {
+/* One per picture that Backdrop.js has up: usually one, two while a new
+   picture fades in over the old. The picture, its position and its opacity
+   are set inline per layer. */
+.nvim-backdrop-layer {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  background-image: var(--nvim-bg-image);
+  inset: 0;
   background-size: cover;
-  background-position: center center;
   background-repeat: no-repeat;
   z-index: 0;
-  opacity: var(--nvim-bg-image-opacity, 1);
+  transition: opacity 150ms ease;
+}
+
+/* Backdrop.js swaps outright under reduced motion; this keeps an opacity
+   change on the same picture from animating as well. */
+@media (prefers-reduced-motion: reduce) {
+  .nvim-backdrop-layer {
+    transition: none;
+  }
 }
 
 /* The theme's own colours washed over the image. Without this every style
