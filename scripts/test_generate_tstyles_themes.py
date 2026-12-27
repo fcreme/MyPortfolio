@@ -119,5 +119,35 @@ class PromptTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gen.parse_prompt_sh("printf '%s\\n' \"${_ts_Q}x\"\n", 'bad')
 
+EVA_SCHEME = {'background': '#0a0006', 'foreground': '#ffe8e8', 'cursorColor': '#ff3d5a',
+              'brightRed': '#ff3d5a', 'brightCyan': '#d4ddf0', 'selectionBackground': '#4a0a14',
+              'brightPurple': '#ff85b8', 'brightYellow': '#f4d87a', 'brightGreen': '#9ec99e',
+              'brightBlue': '#a8c5e8', 'white': '#ffe8e8'}
+GITBASH_SCHEME = {'background': '#ffffff', 'foreground': '#383838', 'white': '#bbbbbb',
+                  'brightYellow': '#ad9000', 'brightCyan': '#00a3a3', 'brightGreen': '#11a52b'}
+
+class ColourTests(unittest.TestCase):
+    def test_readable_lifts_on_dark(self):
+        out = gen.readable(gen.rgb('#4a1a20'), gen.rgb('#0a0006'), 4.5)
+        self.assertGreaterEqual(gen.contrast(out, gen.rgb('#0a0006')), 4.5)
+        self.assertTrue(all(o >= i for o, i in zip(out, gen.rgb('#4a1a20'))))
+
+    def test_readable_darkens_on_light(self):
+        self.assertEqual(gen.hexs(gen.readable(gen.rgb('#bbbbbb'), (255, 255, 255), 3.0)), '#919191')
+
+    def test_swatch_skips_duplicates(self):
+        self.assertEqual(gen.scheme_swatch(EVA_SCHEME),
+                         ['#0a0006', '#ffe8e8', '#ff3d5a', '#d4ddf0', '#4a0a14'])
+
+    def test_hint_color(self):
+        self.assertEqual(gen.scheme_hint_color(EVA_SCHEME), '#918082')
+
+    def test_hint_fallback(self):
+        self.assertEqual(gen.scheme_hint_color({'background': '#000000'}), '#a0a0a0')
+
+    def test_menu_colors_on_gitbash(self):
+        self.assertEqual(gen.menu_colors(GITBASH_SCHEME),
+                         {'yellow': '#ad9000', 'gray': '#919191', 'cyan': '#00a3a3', 'green': '#11a52b'})
+
 if __name__ == '__main__':
     unittest.main()

@@ -44,14 +44,63 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 def readable(c, bg, target):
-    """Lift a colour toward white until it clears `target` contrast on bg."""
+    """Move a colour away from bg's side (toward white on dark, black on light) until it clears `target`."""
     if contrast(c, bg) >= target:
         return c
+    end = (0, 0, 0) if luminance(bg) > 0.5 else (255, 255, 255)
     for t in [i / 40 for i in range(1, 41)]:
-        lifted = mix(c, (255, 255, 255), t)
-        if contrast(lifted, bg) >= target:
-            return lifted
-    return (255, 255, 255)
+        moved = mix(c, end, t)
+        if contrast(moved, bg) >= target:
+            return moved
+    return end
+
+SWATCH_SLOTS = ['background', 'foreground', 'cursorColor', 'brightRed', 'brightCyan',
+                'selectionBackground', 'brightPurple', 'brightYellow', 'brightGreen', 'brightBlue',
+                'black', 'red', 'green', 'yellow', 'blue', 'purple', 'cyan', 'white',
+                'brightBlack', 'brightWhite']
+
+def normal_hex(value):
+    """Port of ConvertTo-NormalHex: '#rgb', '#rrggbb' or '#rrggbbaa' (the '#' optional) -> '#rrggbb', else None."""
+    if not isinstance(value, str):
+        return None
+    h = value.strip().lstrip('#')
+    if not re.fullmatch(r'[0-9a-fA-F]+', h):
+        return None
+    if len(h) == 3:
+        h = ''.join(ch * 2 for ch in h)
+    elif len(h) in (6, 8):
+        h = h[:6]
+    else:
+        return None
+    return '#' + h.lower()
+
+def scheme_swatch(scheme):
+    """Port of Get-SchemeSwatch: the first five distinct colours from SWATCH_SLOTS."""
+    picks = []
+    for slot in SWATCH_SLOTS:
+        if len(picks) >= 5:
+            break
+        h = normal_hex(scheme.get(slot))
+        if h and h not in picks:
+            picks.append(h)
+    return picks
+
+def scheme_hint_color(scheme):
+    """Port of Get-SchemeHintColor: foreground blended toward background, dimmest that still reads."""
+    fg, bg = normal_hex(scheme.get('foreground')), normal_hex(scheme.get('background'))
+    if not fg or not bg:
+        return '#a0a0a0'
+    for w in (0.65, 0.55, 0.45, 0.35, 0.25, 0.15):
+        blend = hexs(mix(rgb(fg), rgb(bg), w))
+        if contrast(rgb(blend), rgb(bg)) >= 4.5:
+            return blend
+    return fg
+
+def menu_colors(scheme):
+    """The colours the picker's console names land on: Yellow, Gray, Cyan and Green."""
+    bg = rgb(scheme['background'])
+    slots = {'yellow': 'brightYellow', 'gray': 'white', 'cyan': 'brightCyan', 'green': 'brightGreen'}
+    return {k: hexs(readable(rgb(scheme[v]), bg, 3.0)) for k, v in slots.items()}
 
 def build(scheme, entry, name):
     S = {k: rgb(v) for k, v in scheme.items() if isinstance(v, str) and v.startswith('#')}
