@@ -69,7 +69,7 @@ test('the first picture shows at once, without a preload', () => {
   expect(images).toHaveLength(0);
 });
 
-test('the old picture stays until the new one has loaded and faded in', async () => {
+test('the old picture stays until the new one has loaded, then the two crossfade', async () => {
   show({ src: 'a.gif' });
   show({ src: 'b.gif', opacity: 0.4 });
   expect(images.map((i) => i.src)).toEqual(['b.gif']);
@@ -81,8 +81,12 @@ test('the old picture stays until the new one has loaded and faded in', async ()
     { src: 'b.gif', state: 'entering', opacity: '0' },
   ]);
 
+  // One frame later the new picture fades in and, in the same update, the old one fades out.
   nextFrame();
-  expect(layers()[1]).toEqual({ src: 'b.gif', state: 'shown', opacity: '0.4' });
+  expect(layers()).toEqual([
+    { src: 'a.gif', state: 'shown', opacity: '0' },
+    { src: 'b.gif', state: 'shown', opacity: '0.4' },
+  ]);
   advance(149);
   expect(layers()).toHaveLength(2);
   advance(1);
@@ -169,7 +173,7 @@ test('a load lands with the opacity and position of the latest render', async ()
   expect(layerEls()[1].style.backgroundPosition).toBe('right bottom');
 });
 
-test('under reduced motion the new picture replaces the old at once', async () => {
+test('under reduced motion the new picture replaces the old at once, with no fade', async () => {
   window.matchMedia = (query) => ({
     matches: query === '(prefers-reduced-motion: reduce)',
     addEventListener() {},

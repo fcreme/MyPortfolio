@@ -7,14 +7,15 @@ const FADE_MS = 150;
 /**
  * The picture behind the whole window, swapped so that a theme change never
  * shows a dark frame: the old picture stays up until the new one has loaded,
- * the new one fades in on top of it, and only then does the old one go. While
+ * then the two crossfade, and only after that does the old one go. While
  * the style picker is open a change first waits `settleMs` for the highlight
  * to rest, so arrowing past a style downloads nothing.
  *
  * Layers run bottom to top. The top one is `entering` (on top at opacity 0,
- * waiting a frame so the fade has a 0 to start from) or `shown`; the ones under
- * a shown top are dropped once its fade is over. A newer change cancels a swap
- * that is still waiting or loading, but never one already on screen.
+ * waiting a frame so the fade has a 0 to start from) or `shown`; when it turns
+ * shown the ones under it fade out as it fades in, and they are dropped once
+ * the fade is over. A newer change cancels a swap that is still waiting or
+ * loading, but never one already on screen.
  */
 const Backdrop = ({ src, opacity, position, settleMs }) => {
   const reducedMotion = usePrefersReducedMotion();
@@ -71,7 +72,17 @@ const Backdrop = ({ src, opacity, position, settleMs }) => {
   useEffect(() => {
     if (top.state !== 'entering') return undefined;
     const frame = requestAnimationFrame(() => {
-      setLayers((prev) => prev.map((l) => (l.id === top.id ? { ...l, state: 'shown' } : l)));
+      // A crossfade: in the same update the layers beneath go to opacity 0, so
+      // they fade out over the transition the top fades in over. They stay
+      // `shown`; the fade timer below removes them once both fades are done.
+      setLayers((prev) => {
+        const i = prev.findIndex((l) => l.id === top.id);
+        if (i < 0) return prev;
+        return prev.map((l, j) => {
+          if (j < i) return { ...l, opacity: 0 };
+          return j === i ? { ...l, state: 'shown' } : l;
+        });
+      });
     });
     return () => cancelAnimationFrame(frame);
   }, [top.id, top.state]);
