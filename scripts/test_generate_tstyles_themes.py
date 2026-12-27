@@ -1,4 +1,4 @@
-import importlib.util, os, unittest
+import importlib.util, json, os, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -148,6 +148,20 @@ class ColourTests(unittest.TestCase):
     def test_menu_colors_on_gitbash(self):
         self.assertEqual(gen.menu_colors(GITBASH_SCHEME),
                          {'yellow': '#ad9000', 'gray': '#919191', 'cyan': '#00a3a3', 'green': '#11a52b'})
+
+class BuildTests(unittest.TestCase):
+    def test_every_style_keeps_text_readable(self):
+        data = json.load(open(os.path.join(HERE, 'tstyles-palettes.json')))
+        floors = {'--nvim-fg': 7.0, '--nvim-comment': 4.5, '--nvim-string': 4.0, '--nvim-keyword': 4.0,
+                  '--nvim-function': 4.0, '--nvim-type': 4.0, '--tstyles-gray': 3.0,
+                  '--tstyles-yellow': 3.0, '--tstyles-cyan': 3.0, '--tstyles-green': 3.0}
+        for style in data['styles']:
+            css = gen.build(style)
+            bg = gen.rgb(css['--nvim-bg'])
+            for var, floor in floors.items():
+                with self.subTest(style=style['name'], var=var):
+                    # hexs() rounds after readable() has checked the unrounded colour
+                    self.assertGreaterEqual(gen.contrast(gen.rgb(css[var]), bg), floor * 0.98)
 
 if __name__ == '__main__':
     unittest.main()
