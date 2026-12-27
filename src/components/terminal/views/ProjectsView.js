@@ -80,6 +80,10 @@ const packTechnologies = (items) => {
 
 const ProjectsView = ({ onRunTstyles }) => {
   const [linkReady, setLinkReady] = useState({});
+  // The tryIt button's dashed underline is the button's own border, which
+  // the scrambling text can't hide: it switches on once the text is in,
+  // signalled by the last piece, which starts last and runs longest.
+  const [tryReady, setTryReady] = useState({});
   const projects = [
     {
       title: 'TerminalStyles - Terminal Theme Switcher',
@@ -274,7 +278,7 @@ const ProjectsView = ({ onRunTstyles }) => {
               <SpecialText speed={5} delay={next(0.02)} className="syn-property">{'    tryIt'}</SpecialText>
               <SpecialText speed={5} delay={next(0.01)} className="syn-operator">{': '}</SpecialText>
               <span
-                className="try-command"
+                className={tryReady[idx] ? 'try-command is-ready' : 'try-command'}
                 onClick={onRunTstyles}
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -287,7 +291,7 @@ const ProjectsView = ({ onRunTstyles }) => {
               >
                 <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"run '}</SpecialText>
                 <SpecialText speed={6} delay={next(0.01)} className="syn-command">{project.tryCommand}</SpecialText>
-                <SpecialText speed={5} delay={next(0.01)} className="syn-string">{' right here"'}</SpecialText>
+                <SpecialText speed={5} delay={next(0.01)} className="syn-string" onComplete={() => setTryReady(prev => ({...prev, [idx]: true}))}>{' right here"'}</SpecialText>
               </span>
               <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">,</SpecialText>
             </Line>
