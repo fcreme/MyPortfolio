@@ -7,15 +7,15 @@ const FADE_MS = 150;
 /**
  * The picture behind the whole window, swapped so that a theme change never
  * shows a dark frame: the old picture stays up until the new one has loaded,
- * then the two crossfade, and only after that does the old one go. While
+ * the new one fades in over it, and only after that does the old one go. While
  * the style picker is open a change first waits `settleMs` for the highlight
  * to rest, so arrowing past a style downloads nothing.
  *
  * Layers run bottom to top. The top one is `entering` (on top at opacity 0,
  * waiting a frame so the fade has a 0 to start from) or `shown`; when it turns
- * shown the ones under it fade out as it fades in, and they are dropped once
- * the fade is over. A newer change cancels a swap that is still waiting or
- * loading, but never one already on screen.
+ * shown the ones under it fade out as it fades in (unless it is opaque), and
+ * they are dropped once the fade is over. A newer change cancels a swap that
+ * is still waiting or loading, but never one already on screen.
  */
 const Backdrop = ({ src, opacity, position, settleMs }) => {
   const reducedMotion = usePrefersReducedMotion();
@@ -72,15 +72,18 @@ const Backdrop = ({ src, opacity, position, settleMs }) => {
   useEffect(() => {
     if (top.state !== 'entering') return undefined;
     const frame = requestAnimationFrame(() => {
-      // A crossfade: in the same update the layers beneath go to opacity 0, so
-      // they fade out over the transition the top fades in over. They stay
-      // `shown`; the fade timer below removes them once both fades are done.
+      // Under a see-through top the layers beneath go to opacity 0 in the same
+      // update, so they fade out over the transition the top fades in over. An
+      // opaque top covers them fully once it is in, so they keep their opacity:
+      // fading both would let the dark page show through mid-swap. Either way
+      // they stay `shown`, and the fade timer below removes them.
       setLayers((prev) => {
         const i = prev.findIndex((l) => l.id === top.id);
         if (i < 0) return prev;
+        const fadeBeneath = prev[i].opacity < 1;
         return prev.map((l, j) => {
-          if (j < i) return { ...l, opacity: 0 };
-          return j === i ? { ...l, state: 'shown' } : l;
+          if (j === i) return { ...l, state: 'shown' };
+          return j < i && fadeBeneath ? { ...l, opacity: 0 } : l;
         });
       });
     });

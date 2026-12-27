@@ -93,6 +93,21 @@ test('the old picture stays until the new one has loaded, then the two crossfade
   expect(layers()).toEqual([{ src: 'b.gif', state: 'shown', opacity: '0.4' }]);
 });
 
+test('under an opaque new picture the old one keeps its opacity until it is removed', async () => {
+  show({ src: 'a.gif', opacity: 0.45 });
+  show({ src: 'b.png', opacity: 1 });
+  await act(async () => images[0].load());
+  nextFrame();
+  expect(layers()).toEqual([
+    { src: 'a.gif', state: 'shown', opacity: '0.45' },
+    { src: 'b.png', state: 'shown', opacity: '1' },
+  ]);
+  advance(149);
+  expect(layers()).toHaveLength(2);
+  advance(1);
+  expect(layers()).toEqual([{ src: 'b.png', state: 'shown', opacity: '1' }]);
+});
+
 test('a change waits for the rest, so a picture only passed over never loads', () => {
   show({ src: 'a.gif', settleMs: 200 });
   show({ src: 'b.gif', settleMs: 200 });
