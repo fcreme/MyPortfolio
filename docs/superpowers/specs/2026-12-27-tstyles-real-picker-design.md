@@ -23,13 +23,18 @@ way the PowerShell module behaves in a real terminal.
    screen" inside the site's terminal window. The fake title bar stays: it is the
    terminal window, and Neovim has handed that window to a program, like
    `:!tstyles`. The real picker frame is drawn there as monospace text over the
-   highlighted style's background.
-3. Up/Down moves the highlight and restyles the whole site live: palette,
-   background, font weight, cursor shape, CRT glow, browser tab title.
-4. Enter keeps the highlighted style. The menu is replaced by that style's
-   startup banner and prompt, the way the app prints them when it reloads the
-   shell, then Neovim's `Press ENTER or type command to continue`. Any key
-   returns to the editor, now in the kept style.
+   current look. Opening it changes nothing else: as in the app
+   (`Invoke-PickerLoop` draws at the start index and previews nothing until a
+   key), the look stays as it was until the first arrow press.
+3. Up/Down moves the highlight and restyles the whole site live, the way the app
+   splits it: the palette, font weight, CRT glow and titles change on every key
+   press (the app's instant OSC retint); the backdrop changes once the highlight
+   has rested for about 200 ms (the app's debounced settings write).
+4. Enter keeps the highlighted style. The menu is replaced by the app's
+   `Style applied: <name>` line, then that style's startup banner (if it has
+   one) and prompt, the way the app prints them when it reloads the shell, then
+   Neovim's `Press ENTER or type command to continue`. Any key returns to the
+   editor, now in the kept style.
 5. Esc returns to the editor with exactly the look that was active when
    `:tstyles` was typed, editor colourschemes included. Previews are never saved.
 
@@ -82,18 +87,26 @@ move one row and stop at the ends (no wrap-around). Enter keeps, Escape cancels.
 No j/k, no Ctrl-N/P, no mouse on desktop.
 
 Start position: the highlight starts on the active style when it is one of the
-20, otherwise on the first, christmas.
+20, otherwise on the first, christmas (`tstyles.ps1` around line 1774). Neither
+case previews anything: from tokyonight, the menu opens over tokyonight with the
+highlight on christmas and no `*` anywhere.
 
 ### After Enter: the shell-reload screen
 
-- blank line, the style's banner lines in their colours, blank line, the style's
-  prompt, then a blinking cursor in the style's cursor shape. On the last row,
+- As the app does after Enter (`tstyles.ps1` around lines 2625-2636): a blank
+  line, `  Style applied: ` followed by the style's name in green (the scheme's
+  `brightGreen`, PowerShell's Green), a blank line. Then what the style's shell
+  profile prints on reload: its banner lines in their colours, if it has a
+  banner (8 of the 20 do: eva, ex-machina, lain, marquee, neon-rain, rain,
+  tombraider, umbrella), then its prompt, then a blinking cursor in the style's
+  cursor shape. On the last row,
   `Press ENTER or type command to continue` in the colour Neovim uses for it (its
   Question/MoreMsg highlight, which is green in the default scheme; use the
   scheme's green).
-- Prompt placeholders: `{CWD}` is `~`, `{USER}` is `felipe`, `{HOST}` is
-  `portfolio`, `{GITBRANCH}` is ` (main)` in the colours gitbash's `prompt.sh`
-  gives it, `{NL}` is a line break.
+- Prompt placeholders: `{CWD}` and `{LEAF}` (the folder's own name; koholint,
+  phosphor, skyline and sober use it) are both `~`, `{USER}` is `felipe`,
+  `{HOST}` is `portfolio`, `{GITBRANCH}` is ` (main)` in the colours gitbash's
+  `prompt.sh` gives it, `{NL}` is a line break.
 - Any key, or a tap, returns to the editor in the kept style. The kept style is
   saved the way `:colorscheme` saves it today (localStorage `nvim-theme`).
 - The banner and prompt come from each style's `styles/<name>/prompt.sh` at
@@ -104,7 +117,11 @@ Start position: the highlight starts on the active style when it is one of the
 ## What a style carries on the site
 
 - **Palette:** as today, the generator maps the 20-colour `scheme.json` to the
-  site's CSS variables. Refreshed from `81dc10d`.
+  site's CSS variables. Refreshed from `81dc10d`. gitbash is the one light
+  style (white background), and today's `readable()` only ever lifts a colour
+  toward white, which turns gitbash's text white on white (the reason
+  `db05d7e` left it out). On a light background the mapping must darken
+  instead.
 - **Font:** Cascadia Code, already bundled through Fontsource. Weight 600 for
   `semi-bold`, 400 for `normal` (`theme.json` font.weight). Every real style uses
   Cascadia Code.
@@ -113,16 +130,22 @@ Start position: the highlight starts on the active style when it is one of the
   `none` stretch modes are deliberately not copied: the owner reads letterbox
   bars as broken. Positioned by `theme.json` `backgroundImageAlignment` where it
   is set (skyline is anchored bottom-right).
-- **Cursor shape** (`theme.json` cursorShape): `filledBox` is today's block;
+- **Cursor shape** (`theme.json` cursorShape): `filledBox` is a full block;
   `vintage` is a short block along the bottom of the cell, about a quarter of its
-  height (Windows Terminal's vintage cursor); `bar` is a thin vertical bar.
-  Applies to the editor cursor and to the shell screen's cursor.
+  height (Windows Terminal's vintage cursor); `bar` is a thin vertical bar. It
+  shows on the shell-reload screen, after the prompt, which is where the app
+  itself shows a cursor. The editor has no text cursor today (the `.nvim-cursor`
+  rule in `NeovimTerminal.css` is unused), and adding one to every view is not
+  part of this work.
 - **CRT glow** for styles with `experimental.retroTerminalEffect: true` (kitty
   and phosphor): a text glow plus faint static scan lines over the page, in the
   style's colours. No animation.
-- **Browser tab title:** `theme.json` tabTitle while the style is active, for
-  example `EVA // NERV`. The editor colourschemes keep the site's normal title.
-  On page load the title follows the stored theme.
+- **Window title:** `theme.json` tabTitle while the style is active, previewed
+  or kept, for example `EVA // NERV`, in both the browser tab and the site's
+  fake title bar (in a real terminal it is the window's title; the app sets it
+  while previewing and the profile sets it on load). The editor colourschemes
+  keep the site's normal titles (`felipe@portfolio:~/felipe-portfolio — nvim .`
+  in the title bar). On page load both follow the stored theme.
 - **Not carried:** kitty's 80% opacity and acrylic (there is nothing behind a
   web page), padding, font size, tab colour, PSReadLine colours.
 
@@ -141,6 +164,9 @@ Start position: the highlight starts on the active style when it is one of the
   `:colorscheme`, and Esc still restores whichever was active.
 - The 14 styles already on the site are refreshed to `81dc10d` too (palette,
   description, quote, weight): the site's copy is stale.
+- The text that counts styles changes from 15 to 20: the TerminalStyles
+  description in `ProjectsView.js` ("Arrow through 15 bundled styles") and the
+  `:tstyles` line in `HelpView.js` ("Plus 15 styles from TerminalStyles").
 
 ## Backgrounds
 
@@ -150,8 +176,15 @@ Start position: the highlight starts on the active style when it is one of the
 - Slim them the way commit `1cfdfa4` did (gifsicle is installed at
   `/opt/homebrew/bin/gifsicle`): spend palette and lossy budget before dropping
   frames, keep dimensions, keep the animation and the infinite loop. Target: no
-  backdrop over about 1 MB. Only one loads at a time, and only once its style is
-  previewed (keep today's lazy loading through the CSS variable).
+  backdrop over about 1 MB.
+- Loading without a dark frame. Today the backdrop is a CSS variable, so a
+  style change drops the old picture at once and shows black plus the colour
+  wash until the new file arrives: a blink on the first preview of every style.
+  Instead, a backdrop starts loading only once the highlight has rested on its
+  style (about 200 ms, as above), so arrowing quickly downloads nothing it
+  passes; the previous backdrop stays up until the new one has loaded and then
+  swaps without a dark frame; Esc, or moving on, cancels a pending swap. The
+  same applies when the editor returns to a kept style or Esc restores one.
 - Provenance: christmas and octopus are rendered by TerminalStyles scripts from
   the ascii-magic-art pieces, credited in their style READMEs. Credit them the
   same way in the README's "Theme artwork" section. koholint (Zelda-themed) and
@@ -172,8 +205,10 @@ Start position: the highlight starts on the active style when it is one of the
   `  Tap to preview, tap again to keep, tap here to cancel`, and tapping it
   cancels (Esc).
 - On the shell-reload screen, a tap anywhere returns to the editor.
-- The frame fits narrow screens without horizontal scrolling (the description
-  is truncated, as in the app).
+- The frame fits narrow screens without horizontal scrolling. The widest rows
+  are the touch keys line (55 columns) and the style rows (49), which do not fit
+  a 360-375 px phone at the site's 12 px phone font, so the shell screen's font
+  shrinks until 55 columns fit. The description is truncated, as in the app.
 
 ## Goals, non-goals, anti-goals
 
@@ -192,8 +227,8 @@ Anti-goals (a failure even if everything else works):
 - A blink, flash or layout jump when entering or leaving the picker or the
   shell-reload screen. The owner has flagged blinks before (PR #17).
 - Esc not restoring exactly the previous look, or a preview being saved.
-- A backdrop over about 1 MB, or backdrops downloading before their style is
-  previewed.
+- A backdrop over about 1 MB, a backdrop downloading for a style the highlight
+  only passed over, or a dark frame while a backdrop loads.
 - A company's copyright mark removed from artwork, or an artist's signature
   removed without a credit.
 - Console errors, or a warning that fails CI.
@@ -240,6 +275,23 @@ Cursor shape, CRT glow and tab title per style. No kitty transparency. Add the
 six styles and drop halo, with each background's source checked and credited.
 Touch: tap the line to open, tap to preview, tap again to keep, "tap here to
 cancel".
+
+## Calls made after review (not yet confirmed by the owner)
+
+A reviewer read this design as its builder. These came out of that and are my
+decisions, each one following the app or the owner's stated wishes:
+
+- The cursor shape shows only on the shell-reload screen, because the editor has
+  no text cursor today. (The earlier playback said "each style brings its cursor
+  shape" without knowing that.)
+- Opening `:tstyles` changes nothing until the first arrow press, as in the app.
+- The palette changes on every key press, the backdrop once the highlight
+  rests, and the old backdrop stays up until the new one has loaded, so no style
+  change ever shows a dark frame.
+- After Enter, the screen starts with the app's `Style applied: <name>` line.
+  12 of the 20 styles print no banner, so without it their screen would be just
+  a prompt.
+- The fake title bar shows the style's title too, not only the browser tab.
 
 ## Left to the builder
 
