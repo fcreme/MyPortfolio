@@ -25,11 +25,11 @@
 
 ## Review Focus
 
-1. Holding Enter to keep a style (key auto-repeat) must not skip the "Style applied" screen, and Shift/Ctrl/Alt/Meta alone must not dismiss it. → Task 6 `isContinueKey` tests; Task 8 uses it.
-2. A short window, or resizing while the picker is open: at least one style shows, nothing runs off the bottom, the "more" rows stay right. → Task 6 `framePlan` tests; Task 8 browser resize check.
+1. Holding Enter a moment too long, when submitting `:tstyles` or when keeping a style: key auto-repeat must not keep christmas the instant the menu opens, nor skip the "Style applied" screen; Shift, Ctrl, Alt or Meta alone must not dismiss that screen. → Task 6 `menuAction` and `isContinueKey` tests; Task 8 uses both and checks it in the browser.
+2. A short window, or resizing while the picker is open: at least one style shows, nothing runs off the bottom, the "more" rows stay right, and on the "Style applied" screen the prompt and the continue line stay visible. → Task 6 `framePlan` and `appliedRows(theme, windowRows)` tests; Task 8 browser resize check.
 3. A returning visitor whose stored theme is `halo` (removed) gets tokyonight, not an unstyled page. → Task 7 `themes.test.js`.
 4. Arrowing quickly on a slow network downloads no backdrop for passed-over styles, and Esc during a load keeps the original backdrop (a late load never lands). → Task 7 browser checks.
-5. gitbash, the one light style: site text, menu rows and hint all readable on white. → Task 4 tests; Task 8 contrast check.
+5. gitbash, the one light style: site text, menu rows and hint all readable on white. → Task 4 tests; Task 5 `test_every_style_keeps_text_readable`; Task 8 contrast check.
 
 ## File Structure
 
@@ -167,7 +167,7 @@ Expected sizes: christmas.gif 777341, gitbash.png 900, koholint.gif 340339, octo
 
 - [ ] **Step 2: Slim octopus.gif and skyline.gif below 1,000,000 bytes**
 
-Same order of spending as commit `1cfdfa4`: first `gifsicle -O3 --colors 128 --lossy=60 in.gif -o out.gif`, then raise `--lossy` (to 120) and lower `--colors` (to 96); drop every other frame (`gifsicle -U in.gif $(seq -f '#%g' 0 2 <last>) -O3 -o out.gif`) only if those cannot reach the target. Keep dimensions.
+Same order of spending as commit `1cfdfa4`: first `gifsicle -O3 --colors 128 --lossy=60 in.gif -o out.gif`, then raise `--lossy` (to 120) and lower `--colors` (to 96); drop every other frame (`gifsicle -U in.gif $(seq -f '#%g' 0 2 <last>) -O3 -o out.gif`) only if those cannot reach the target, and then double each kept frame's delay (`gifsicle --info` lists them; `-d <2×delay>`) so the loop keeps its speed. Keep dimensions.
 
 - [ ] **Step 3: Verify**
 
@@ -327,6 +327,7 @@ git commit -m "feat: parse each style's banner and prompt from prompt.sh"
 - Produces: `scheme_swatch(scheme: dict) -> list[str]`: port of `Get-SchemeSwatch` (`lib/color.ps1` at `81dc10d`): first 5 distinct lowercase hex values in this order: background, foreground, cursorColor, brightRed, brightCyan, selectionBackground, brightPurple, brightYellow, brightGreen, brightBlue, black, red, green, yellow, blue, purple, cyan, white, brightBlack, brightWhite.
 - Produces: `scheme_hint_color(scheme: dict) -> str`: port of `Get-SchemeHintColor`: blend foreground toward background with weights 0.65, 0.55, 0.45, 0.35, 0.25, 0.15 (`round()` per channel); return the first blend with `contrast >= 4.5` against the background, else the foreground; `'#a0a0a0'` when either colour is missing.
 - Produces: `menu_colors(scheme: dict) -> dict`: `{'yellow': brightYellow, 'gray': white, 'cyan': brightCyan, 'green': brightGreen}`, each through `readable(..., bg, 3.0)`, as hex.
+- Mapping confirmed (the spec asked): the picker writes `Write-Host -ForegroundColor Yellow | Gray | Cyan`, and Green for the `Style applied` name; Windows Terminal and .NET on macOS/Linux send these console colours to the scheme's brightYellow, white, brightCyan and brightGreen (SGR 93, 37, 96, 92). The hint fallback `$script:PickerHintFallback` is `ESC[38;2;160;160;160m` (`tstyles.ps1:2089`), i.e. `#a0a0a0`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -386,13 +387,15 @@ git commit -m "feat: port the picker's swatch and hint colours; readable on ligh
 ### Task 5: Generate the 20 themes
 
 **Files:**
-- Modify: `scripts/generate-tstyles-themes.py` (`main()` reads the new JSON)
+- Modify: `scripts/generate-tstyles-themes.py` (`build` takes one style; `main()` reads the new JSON; delete `blurb()` and `fit()`)
+- Test: `scripts/test_generate_tstyles_themes.py` (add `BuildTests`)
 - Regenerate: `src/components/tstyles-themes.css`, `src/components/terminal/tstylesThemes.js`
 - Delete: `src/assets/themes/halo.gif`
 
 **Interfaces:**
 - Consumes: Task 1 JSON; Task 3 `parse_prompt_sh`, `expand_prompt`; Task 4 `scheme_swatch`, `scheme_hint_color`, `menu_colors`, `readable`.
-- Produces, per style in `tstyles-themes.css`: everything `build()` emits today, plus `--tstyles-yellow`, `--tstyles-gray`, `--tstyles-cyan`, `--tstyles-green` (from `menu_colors`), `--tstyles-hint` (`scheme_hint_color`), `--tstyles-cursor` (scheme `cursorColor`). `--nvim-bg-image` stays for now (Task 7 removes it), pointing at the style's file, whichever of `.gif`, `.png`, `.jpg`, `.jpeg` exists first; `--nvim-bg-image-opacity` is `backgroundImageOpacity`; `--nvim-font-weight` is 600 for `semi-bold`, else 400.
+- Produces: `build(style: dict) -> dict` (CSS variable name → value), where `style` is one entry of the Task 1 `styles` list. It emits everything it emits today, plus `--tstyles-yellow`, `--tstyles-gray`, `--tstyles-cyan`, `--tstyles-green` (from `menu_colors`), `--tstyles-hint` (`scheme_hint_color`), `--tstyles-cursor` (scheme `cursorColor`). `--nvim-bg-image` stays for now (Task 7 removes it), pointing at the style's file, whichever of `.gif`, `.png` exists; `--nvim-bg-image-opacity` is `theme.backgroundImageOpacity`; `--nvim-font-weight` is 600 for `semi-bold`, else 400.
+- Both generated files' header comments name the source: `github.com/fcreme/TerminalStyles at 81dc10d`.
 - Produces `src/components/terminal/tstylesThemes.js`:
   ```js
   // Generated by scripts/generate-tstyles-themes.py from github.com/fcreme/TerminalStyles at 81dc10d -- do not edit by hand.
@@ -400,34 +403,61 @@ git commit -m "feat: port the picker's swatch and hint colours; readable on ligh
   // ...one import per style; identifier = camelCase(name) + 'Backdrop', e.g. exMachinaBackdrop
   export const TSTYLES_SOURCE = '81dc10d';
   export const TSTYLES_THEMES = [
-    { id: 'christmas', description: '...', quote: '', title: 'CHRISTMAS', cursor: 'filledBox', retro: false, backdrop: christmasBackdrop, backdropOpacity: 0.45, backdropPosition: 'center center', swatch: ['#...', '#...', '#...', '#...', '#...'], banner: [], prompt: [[['...', '#...']]] },
-    // one line per style, in Task 1 order
+    // one line per style, in Task 1 order; eva's, shortened:
+    { id: 'eva', description: 'Evangelion / Asuka body-scan. Coral-red CRT with mustard status overlay.', quote: 'Anta baka?', title: 'EVA // NERV', cursor: 'filledBox', retro: false, backdrop: evaBackdrop, backdropOpacity: 0.35, backdropPosition: 'center center', swatch: ['#0a0006', '#ffe8e8', '#ff3d5a', '#d4ddf0', '#4a0a14'], banner: [[], [["+------...", "#ff3d5a"]], ...], prompt: [[["[PILOT", "#ff3d5a"], ...], [[">", "#ff3d5a"], [" ", null]]] },
   ];
   ```
-  `backdropPosition` maps `backgroundImageAlignment`: `null`/`center` → `center center`, `top` → `center top`, `bottom` → `center bottom`, `left` → `left center`, `right` → `right center`, `topLeft` → `left top`, `topRight` → `right top`, `bottomLeft` → `left bottom`, `bottomRight` → `right bottom`; anything else raises `ValueError`. `banner` and `prompt` are emitted with `json.dumps` (`None` → `null`).
+  `title` is `theme.tabTitle` (all 20 have one, and it equals their `ts_title`); `cursor` is `theme.cursorShape`; `retro` is `theme.retro`; `backdropOpacity` is `theme.backgroundImageOpacity`. `backdropPosition` maps `backgroundImageAlignment`: `null`/`center` → `center center`, `top` → `center top`, `bottom` → `center bottom`, `left` → `left center`, `right` → `right center`, `topLeft` → `left top`, `topRight` → `right top`, `bottomLeft` → `left bottom`, `bottomRight` → `right bottom`; anything else raises `ValueError`. `banner` and `prompt` are `expand`ed data emitted with `json.dumps` (`None` → `null`).
+- The `blurb` field goes away. The old panel prints `THEMES[index].blurb`, so its blurb line is empty for TerminalStyles themes until Task 8 replaces the panel; that is expected.
 
-- [ ] **Step 1: Rewrite `main()` for the new JSON, delete halo.gif, regenerate**
+- [ ] **Step 1: Write the failing test**
+
+```python
+import json
+
+class BuildTests(unittest.TestCase):
+    def test_every_style_keeps_text_readable(self):
+        data = json.load(open(os.path.join(HERE, 'tstyles-palettes.json')))
+        floors = {'--nvim-fg': 7.0, '--nvim-comment': 4.5, '--nvim-string': 4.0, '--nvim-keyword': 4.0,
+                  '--nvim-function': 4.0, '--nvim-type': 4.0, '--tstyles-gray': 3.0,
+                  '--tstyles-yellow': 3.0, '--tstyles-cyan': 3.0, '--tstyles-green': 3.0}
+        for style in data['styles']:
+            css = gen.build(style)
+            bg = gen.rgb(css['--nvim-bg'])
+            for var, floor in floors.items():
+                with self.subTest(style=style['name'], var=var):
+                    # hexs() rounds after readable() has checked the unrounded colour
+                    self.assertGreaterEqual(gen.contrast(gen.rgb(css[var]), bg), floor * 0.98)
+```
+
+- [ ] **Step 2: Run it to make sure it fails**
+
+Run: `python3 -m unittest discover -s scripts -p 'test_*.py' -v`
+Expected: `test_every_style_keeps_text_readable` errors with `TypeError` (`build()` still takes `scheme, entry, name`).
+
+- [ ] **Step 3: Rewrite `build` and `main()` for the new JSON, delete halo.gif, regenerate**
 
 Run: `git rm -q src/assets/themes/halo.gif && python3 scripts/generate-tstyles-themes.py`
 Expected: `wrote 20 themes`.
 
-- [ ] **Step 2: Check the output**
+- [ ] **Step 4: Run the tests and check the output**
 
 Run:
 ```bash
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
 grep -c "^  { id: '" src/components/terminal/tstylesThemes.js
 grep -c 'halo' src/components/tstyles-themes.css src/components/terminal/tstylesThemes.js
-grep -A3 '"gitbash"' src/components/tstyles-themes.css | head -4
+grep -c '81dc10d' src/components/tstyles-themes.css src/components/terminal/tstylesThemes.js
 grep -o "id: 'skyline'.*backdropPosition: '[^']*'" src/components/terminal/tstylesThemes.js | grep -o "backdropPosition: '[^']*'"
 ```
-Expected: `20`; `0` for both files; gitbash's block exists; `backdropPosition: 'right bottom'`.
+Expected: all tests OK; `20`; `0` for both files; at least `1` for both files; `backdropPosition: 'right bottom'`.
 
-- [ ] **Step 3: Build**
+- [ ] **Step 5: Build**
 
 Run: `CI=true npm run build 2>&1 | grep -E 'Compiled|Failed|rror|arning'`
-Expected: `Compiled successfully.` (the old panel still works with the new data: it reads `id` and `swatch`).
+Expected: `Compiled successfully.`
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add -A scripts src/components/tstyles-themes.css src/components/terminal/tstylesThemes.js src/assets/themes
@@ -449,14 +479,15 @@ git commit -m "feat: generate the 20 TerminalStyles themes; drop halo"
 - Produces: `stepIndex(index, delta, total) -> number`, clamped to `[0, total - 1]`.
 - Produces: `truncate(text, room) -> string`: `''` for empty text; the text if `length <= room`; `''` if `room <= 1`; else `text.slice(0, room - 1) + '…'`.
 - Produces: `isContinueKey(event) -> boolean`: false when `event.repeat`, or `event.key` is `Shift`, `Control`, `Alt`, `Meta` or `CapsLock`; true otherwise.
+- Produces: `menuAction(event) -> 'up' | 'down' | 'keep' | 'cancel' | null`: ArrowUp → `'up'`, ArrowDown → `'down'` (auto-repeat allowed: holding an arrow scrolls, as in a terminal), Enter → `'keep'`, Escape → `'cancel'`; Enter or Escape with `event.repeat` → `null`, so an Enter still held from submitting `:tstyles` cannot keep christmas; every other key → `null`.
 - Produces: `menuRows({themes, index, activeIndex, windowRows, columns, touch}) -> Row[]`. Row = `{kind, segs, index?}`, kinds in order `blank, header, keys, blank, above, item × count, below, description, quote`. Seg = `{text, role, bg?}`; roles `plain | target | hint | selected | item | swatch`. Item row: first seg `(i === index ? '   > ' : '     ') + id.padEnd(16) + ' ' + (i === activeIndex ? '*' : ' ') + ' '` with role `selected` or `item`, then per swatch colour `{text: '    ', role: 'swatch', bg}` and `{text: ' ', role: 'plain'}`; `index` is the style's index. `above`/`below` segs are `[]` when there is nothing to report. Description and quote rows: `'  ' + truncate(description, room)` and `'  ' + (quote ? '"' + truncate(quote, room) + '"' : '')`, role `hint`, with `room = columns > 20 ? columns - 4 : 76`.
-- Produces: `appliedRows(theme) -> Row[]`: kinds `blank, applied, blank`, then one `banner` row per banner line, then one `prompt` row per prompt line. The applied row's segs are `[{text: '  Style applied: ', role: 'plain'}, {text: theme.id, role: 'green'}]`; banner and prompt segs are `{text, color}` from the `[text, color]` pairs; the last prompt row has `cursor: true`.
+- Produces: `appliedRows(theme, windowRows = 0) -> Row[]`: kinds `blank, applied, blank`, then one `banner` row per banner line, then one `prompt` row per prompt line. The applied row's segs are `[{text: '  Style applied: ', role: 'plain'}, {text: theme.id, role: 'green'}]`; banner and prompt segs are `{text, color}` from the `[text, color]` pairs; the last prompt row has `cursor: true`. When `windowRows > 1` and there are more than `windowRows - 1` rows, only the last `windowRows - 1` are returned: the terminal scrolls, and the component draws the continue line on the last row.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```js
 import {
-  framePlan, pickerViewport, stepIndex, truncate, isContinueKey, menuRows, appliedRows,
+  framePlan, pickerViewport, stepIndex, truncate, isContinueKey, menuAction, menuRows, appliedRows,
 } from './picker';
 
 const text = (row) => row.segs.map((s) => s.text).join('');
@@ -526,6 +557,16 @@ test('arrows stop at the ends', () => {
   expect(stepIndex(5, -1, 20)).toBe(4);
 });
 
+test("menu keys are exactly the app's, and a held Enter or Esc does nothing", () => {
+  expect(menuAction({ key: 'ArrowUp' })).toBe('up');
+  expect(menuAction({ key: 'ArrowDown', repeat: true })).toBe('down');
+  expect(menuAction({ key: 'Enter' })).toBe('keep');
+  expect(menuAction({ key: 'Enter', repeat: true })).toBeNull();
+  expect(menuAction({ key: 'Escape' })).toBe('cancel');
+  expect(menuAction({ key: 'Escape', repeat: true })).toBeNull();
+  for (const key of ['j', 'k', 'q', ' ', 'Tab', 'PageDown', 'Home']) expect(menuAction({ key })).toBeNull();
+});
+
 test('held or modifier-only keys do not dismiss the applied screen', () => {
   expect(isContinueKey({ key: 'Enter', repeat: true })).toBe(false);
   for (const key of ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']) expect(isContinueKey({ key })).toBe(false);
@@ -544,6 +585,10 @@ test('applied screen with and without a banner', () => {
   expect(rows[5].cursor).toBeFalsy();
   const plain = appliedRows({ id: 'sober', banner: [], prompt: [[['> ', null]]] });
   expect(plain.map((r) => r.kind)).toEqual(['blank', 'applied', 'blank', 'prompt']);
+  const short = appliedRows(eva, 4);
+  expect(short.map((r) => r.kind)).toEqual(['banner', 'prompt', 'prompt']);
+  expect(short[2].cursor).toBe(true);
+  expect(appliedRows(eva, 40)).toHaveLength(7);
 });
 ```
 
@@ -557,7 +602,7 @@ Expected: FAIL, `Cannot find module './picker'`.
 - [ ] **Step 4: Run the tests**
 
 Run: `CI=true npx react-scripts test --watchAll=false --testPathPattern=tstyles/picker`
-Expected: 7 tests pass.
+Expected: 8 tests pass.
 
 - [ ] **Step 5: Commit**
 
@@ -575,12 +620,12 @@ git commit -m "feat: pure logic for the TerminalStyles menu and applied screens"
 - Create: `src/components/terminal/themes.test.js`, `src/components/terminal/Backdrop.js`
 - Modify: `scripts/generate-tstyles-themes.py` (stop emitting `--nvim-bg-image` and `--nvim-bg-image-opacity`), regenerate
 - Modify: `src/components/NeovimTerminal.js` (render `<Backdrop>` in place of `<div className="nvim-bg-gif" />`)
-- Modify: `src/components/NeovimTerminal.css` (delete the `.nvim-bg-gif` rule and the `--nvim-bg-image*` lines in the three hand-written themes; add `.nvim-backdrop-layer`; add `--tstyles-*` to the three hand-written themes)
+- Modify: `src/components/NeovimTerminal.css` (delete the `.nvim-bg-gif` rule and the `--nvim-bg-image*` lines in the three hand-written themes; add `.nvim-backdrop-layer`, which takes the old `.nvim-bg-gif` box (fixed, `inset: 0`, same stacking) with `background-size: cover`, `background-repeat: no-repeat` and `transition: opacity 150ms ease`; add `--tstyles-*` to the three hand-written themes)
 
 **Interfaces:**
 - Consumes: `TSTYLES_THEMES` (Task 5).
 - Produces from `themes.js`: `EDITOR_THEMES` (tokyonight, gruvbox, catppuccin, each gaining `backdrop: residentEvilBackdrop, backdropOpacity: 1, backdropPosition: 'center center', title: null, cursor: 'filledBox', retro: false`; they keep `blurb` and `swatch` because the old panel still reads them until Task 8 deletes it), `PICKER_THEMES = TSTYLES_THEMES`, `THEMES = [...EDITOR_THEMES, ...TSTYLES_THEMES]`, `DEFAULT_THEME = 'tokyonight'`, `isTheme(id)`, `themeById(id)` (the theme object, or the default theme's when unknown), `DEFAULT_WINDOW_TITLE = 'felipe@portfolio:~/felipe-portfolio — nvim .'`. `residentEvilBackdrop` is `import residentEvilBackdrop from '../../assets/themes/residentevil.webp'`. `themeIndex` stays until Task 8.
-- Produces: `Backdrop({src, opacity, position, settleMs})`. It renders `.nvim-backdrop-layer` divs (`data-src={src}`, `data-state="entering" | "shown"`, inline `backgroundImage`, `backgroundPosition`, `opacity`). On a change of `src`: cancel any pending timer or load; after `settleMs` (0 means at once), preload with `new Image()` + `decode()` (on error, show it anyway); if no newer change arrived meanwhile, add the layer on top at opacity 0 (`entering`), on the next frame set it to `shown` at its opacity (CSS transition 150 ms), and 150 ms later remove the layers under it. Under reduced motion, add it `shown` and remove the others at once. A change of only `opacity`/`position` with the same `src` updates the top layer in place.
+- Produces: `Backdrop({src, opacity, position, settleMs})`. It renders `.nvim-backdrop-layer` divs (`data-src={src}`, `data-state="entering" | "shown"`, inline `backgroundImage`, `backgroundPosition`, `opacity`). The first `src` it gets is shown at once, as today, with no preload. On a later change of `src`: cancel any pending timer or load; if the new `src` is the top layer's, stop there; otherwise, after `settleMs` (0 means at once), preload with `new Image()` + `decode()` (on error, show it anyway); if no newer change arrived meanwhile, add the layer on top at opacity 0 (`entering`), on the next animation frame set it to `shown` at its opacity (CSS transition 150 ms), and only from that moment wait 150 ms and remove the layers under it, so a frame that never comes (a background tab) cannot leave the window without a picture. Under reduced motion (`usePrefersReducedMotion`), add it `shown` and remove the others at once. A change of only `opacity`/`position` with the same `src` updates the top layer in place.
 - Hand-written theme values for the new variables in `NeovimTerminal.css`, in each of `[data-theme="tokyonight"]`, `[data-theme="gruvbox"]`, `[data-theme="catppuccin"]`: `--tstyles-yellow: var(--nvim-function); --tstyles-gray: var(--nvim-fg-current); --tstyles-cyan: var(--nvim-type); --tstyles-green: var(--nvim-string); --tstyles-hint: var(--nvim-fg-dim); --tstyles-cursor: var(--nvim-cursor-bg);`.
 - In `NeovimTerminal.js`: `const active = themeById(theme)`; `<Backdrop src={active.backdrop} opacity={active.backdropOpacity} position={active.backdropPosition} settleMs={tstylesOpen ? 200 : 0} />`.
 
@@ -637,11 +682,11 @@ Expected: `wrote 20 themes`; `0` for both files.
 Run: `CI=true npx react-scripts test --watchAll=false && CI=true npm run build 2>&1 | grep -E 'Compiled|Failed|rror|arning'`
 Expected: all tests pass; `Compiled successfully.`
 
-- [ ] **Step 5: Browser checks (old panel still in place; drive it with ArrowDown)**
+- [ ] **Step 5: Browser checks (the old panel is still in place: open it with `:tstyles`, drive it with ArrowDown; it lists the editor colourschemes first)**
 
-1. Sample every 10 ms while pressing ArrowDown 6 times, 400 ms apart: `[...document.querySelectorAll('.nvim-backdrop-layer')].some(l => l.dataset.state === 'shown' && parseFloat(getComputedStyle(l).opacity) > 0.01)` must be true in every sample. Expected: no false sample.
-2. Emulate network `Slow 4G`, clear `performance` resource entries, press ArrowDown 8 times 50 ms apart, wait 6 s, then count `performance.getEntriesByType('resource')` whose name matches `/static\/media\//`. Expected: 1 (only the style the highlight rested on).
-3. Still on `Slow 4G`: note the top layer's `data-src`, press ArrowDown, wait 250 ms, press Escape, wait 6 s. Expected: the top layer's `data-src` equals the noted one.
+1. Open the picker. Sample every 10 ms while pressing ArrowDown 6 times, 400 ms apart: `[...document.querySelectorAll('.nvim-backdrop-layer')].some(l => l.dataset.state === 'shown' && parseFloat(getComputedStyle(l).opacity) > 0.01)` must be true in every sample. Expected: no false sample. Press Escape.
+2. Emulate network `Slow 4G`. Open the picker, run `performance.clearResourceTimings()`, press ArrowDown 8 times 50 ms apart, note `data-theme`, wait 6 s, then list the `performance.getEntriesByType('resource')` names matching `/static\/media\//`. Expected: at most one, and if one, its file name starts with the noted theme's id (`/static/media/<id>.`). Backdrops under 10 KB, such as gitbash.png, are inlined by the build and make no request. Press Escape.
+3. Still on `Slow 4G`, with the picker closed: wait until one layer is left and note its `data-src`. Open the picker, press ArrowDown, wait 250 ms (past the 200 ms rest, so the load has started), press Escape, wait 6 s. Expected: exactly one `.nvim-backdrop-layer`, with the noted `data-src`.
 
 - [ ] **Step 6: Commit**
 
@@ -657,33 +702,35 @@ git commit -m "feat: swap backdrops only once loaded; theme registry for the pic
 **Files:**
 - Create: `src/components/terminal/TStylesScreen.js`
 - Modify: `src/components/terminal/themes.js` (remove `themeIndex`, and `blurb`/`swatch` from `EDITOR_THEMES`: nothing reads them once the panel is gone)
-- Delete: `src/components/terminal/TStyles.js` and every `.tstyles-panel`, `.tstyles-header`, `.tstyles-title`, `.tstyles-count`, `.tstyles-list`, `.tstyles-row*`, `.tstyles-marker`, `.tstyles-swatch`, `.tstyles-dot`, `.tstyles-name`, `.tstyles-origin`, `.tstyles-blurb`, `.tstyles-footer`, `.tstyles-hint`, `.tstyles-action*` rule in `NeovimTerminal.css`
+- Delete: `src/components/terminal/TStyles.js` and every rule in `NeovimTerminal.css` for the classes it used (`.tstyles-panel`, `-header`, `-title`, `-count`, `-list`, `-row`, `-row-selected`, `-marker`, `-swatch`, `-dot`, `-name`, `-origin`, `-blurb`, `-footer`, `-hint`, `-action`)
 - Modify: `src/components/NeovimTerminal.js`, `src/components/NeovimTerminal.css`
 
 **Interfaces:**
-- Consumes: Task 6 `menuRows`, `appliedRows`, `framePlan`, `stepIndex`, `isContinueKey`, `CONTINUE_LINE`; Task 7 `PICKER_THEMES`, `themeById`; `useGlobalKeys(handler, true, true)` from `keyboard.js`.
-- Produces: `TStylesScreen({themes, startId, onPreview, onKeep, onCancel, onDone})`. `activeIndex` is `startId`'s index in `themes`, or -1, fixed at mount; the highlight starts there, or at 0. Mode `menu`: ArrowUp/ArrowDown → `stepIndex`, and if the index changed, `onPreview(themes[i].id)`; Enter → `onKeep(themes[index].id)`, then mode `applied`; Escape → `onCancel()`. Mode `applied`: a keydown for which `isContinueKey` is true → `onDone()`. Ignore every other key. Root `<div className="tstyles-screen" data-mode={mode}>`; one `<div className="tstyles-screen-row" data-kind={row.kind} data-index={row.index}>` per row; `applied` mode pins a final row `data-kind="continue"` with `CONTINUE_LINE` to the bottom; the last prompt row ends in `<span className={`tstyles-cursor tstyles-cursor--${theme.cursor}`} aria-hidden="true" />` (theme = the kept style).
+- Consumes: Task 6 `menuRows`, `appliedRows`, `menuAction`, `stepIndex`, `isContinueKey`, `CONTINUE_LINE`; Task 7 `PICKER_THEMES`, `themeById`; `useGlobalKeys(handler, true, true)` from `keyboard.js`; `usePrefersReducedMotion` from `src/lib/usePrefersReducedMotion.js`.
+- Produces: `TStylesScreen({themes, startId, onPreview, onKeep, onCancel, onDone})`. `activeIndex` is `startId`'s index in `themes`, or -1, fixed at mount; the highlight starts there, or at 0. Mode `menu`, by `menuAction(e)`: `'up'`/`'down'` → `stepIndex(index, ∓1, themes.length)`, and if the index changed, `onPreview(themes[i].id)`; `'keep'` → `onKeep(themes[index].id)`, then mode `applied`; `'cancel'` → `onCancel()`; `null` → nothing. Mode `applied`: a keydown for which `isContinueKey` is true → `onDone()`. Root `<div className="tstyles-screen" data-mode={mode}>`; one `<div className="tstyles-screen-row" data-kind={row.kind} data-index={row.index}>` per row; in `applied` mode the rows are `appliedRows(kept, rows)` and a final row `data-kind="continue"` holding `CONTINUE_LINE` in the `green` role sits on the last text row; the last prompt row ends in `<span className={`tstyles-cursor tstyles-cursor--${kept.cursor}`} aria-hidden="true" />`, plus `tstyles-cursor--still` under reduced motion (`kept` = the kept style's theme object).
 - Rows and columns come from measuring: a hidden probe span of ten `0` characters gives the character width and line height; a `ResizeObserver` on the root recomputes `rows = floor(height / lineHeight)` and `columns = floor(width / charWidth)`.
 - Role colours: `plain` → `var(--nvim-fg)`, `target` → `var(--tstyles-cyan)`, `hint` → `var(--tstyles-hint)`, `selected` → `var(--tstyles-yellow)`, `item` → `var(--tstyles-gray)`, `green` → `var(--tstyles-green)`, `swatch` → `background: bg`; banner/prompt segments: `color` or `var(--nvim-fg)` when null.
 - `NeovimTerminal.js`: inside `.nvim-terminal`, add the class `nvim-terminal--shell` while `tstylesOpen` and render `<TStylesScreen themes={PICKER_THEMES} startId={themeBeforePicker.current ?? theme} onPreview={handleTstylesPreview} onKeep={handleTstylesKeep} onCancel={handleTstylesCancel} onDone={handleTstylesDone} />` right after `<TitleBar />`; remove the old `{tstylesOpen && <TStyles .../>}` overlay. New handlers: `handleTstylesKeep(id)` (clear `themeBeforePicker`, `setTheme(id)`, write `localStorage['nvim-theme']`), `handleTstylesDone()` (`setTstylesOpen(false)`). `handleTstylesCommit` and its `:colorscheme` echo go away.
-- CSS: `.nvim-terminal--shell .nvim-editor-area, .nvim-terminal--shell .terminal-panel, .nvim-terminal--shell .nvim-statusline-wrap, .nvim-terminal--shell .mobile-sidebar-toggle { display: none; }` (hidden, not unmounted, so the buffer does not replay its animation); `.tstyles-screen` fills the space under the title bar, `font-family: var(--nvim-font)`, `font-weight: var(--nvim-font-weight)`, `font-size: 14px`, `line-height: 1.35`, `white-space: pre`, `overflow: hidden`, transparent background; cursor: `.tstyles-cursor` is `1ch` wide, `1.2em` tall, `background: var(--tstyles-cursor)`, blinking with `step-end` every 1 s; `--vintage` is `0.3em` tall on the baseline; `--bar` is `2px` wide; no animation under `prefers-reduced-motion: reduce`.
+- CSS: `.nvim-terminal--shell .nvim-editor-area, .nvim-terminal--shell .terminal-panel, .nvim-terminal--shell .nvim-statusline-wrap, .nvim-terminal--shell .mobile-sidebar-toggle { display: none; }` (hidden, not unmounted, so the buffer does not replay its animation); `.tstyles-screen` fills the space under the title bar, `font-family: var(--nvim-font)`, `font-weight: var(--nvim-font-weight)`, `font-size: 14px`, `line-height: 1.35`, `white-space: pre`, `overflow: hidden`, and `background: var(--nvim-bg-transparent)`: the same see-through layer `.nvim-content-pane` draws over the backdrop, so hiding the editor does not brighten the window; cursor: `.tstyles-cursor` is `1ch` wide, `1.2em` tall, `background: var(--tstyles-cursor)`, blinking with `step-end` every 1 s; `--vintage` is `0.3em` tall on the baseline; `--bar` is `2px` wide; `--still` has no animation.
 
 - [ ] **Step 1: Implement `TStylesScreen.js`, the wiring and the CSS; delete `TStyles.js` and the old rules**
 
-- [ ] **Step 2: Build**
+- [ ] **Step 2: Build, and check no old picker rule is left**
 
 Run: `CI=true npx react-scripts test --watchAll=false && CI=true npm run build 2>&1 | grep -E 'Compiled|Failed|rror|arning'`
 Expected: tests pass; `Compiled successfully.`
+Run: `for c in $(command grep -o -E '\.tstyles-[a-z-]+' src/components/NeovimTerminal.css | sed -e 's/^\.//' -e 's/--.*//' | sort -u); do command grep -q "$c" src/components/terminal/TStylesScreen.js || echo "unused: $c"; done`
+Expected: no output.
 
 - [ ] **Step 3: Browser checks**
 
-From projects.tsx on tokyonight, type `:tstyles` + Enter, then:
-1. `[...document.querySelectorAll('.tstyles-screen-row')].slice(0, 3).map(r => r.textContent)` → `['', '  Choose a style for this terminal', '  Up/Down to preview, Enter to keep, Esc to cancel']`; `.nvim-bg-wrapper` `data-theme` is still `tokyonight`; the highlighted row is `christmas` and no row contains `*`; `.nvim-editor-area` is `display: none` and `.nvim-titlebar` is visible.
-2. ArrowUp → nothing changes. ArrowDown → `data-theme` is `eva`, and the selected row's text starts with `   > eva`.
-3. Enter → `data-mode="applied"`; rows contain `  Style applied: eva`, `NERV // EVA-02 PILOT INTERFACE` and `[PILOT // EVA-02] [LOC: ~]`; the last row's text is `Press ENTER or type command to continue`; `.tstyles-cursor--filledBox` exists. Holding Enter (dispatch a keydown with `repeat: true`) → still applied. Shift alone → still applied.
-4. Before step 1, mark the buffer: `document.querySelector('.nvim-content-pane > div').dataset.mark = 'kept'`. Now press `a` → `.tstyles-screen` gone, `.nvim-editor-area` visible, `localStorage['nvim-theme'] === 'eva'`, and `document.querySelector('.nvim-content-pane > div').dataset.mark === 'kept'` (the buffer was hidden, not remounted, so it does not replay its animation).
-5. `:tstyles` again → `*` on eva and the highlight on eva. ArrowDown twice, Escape → `data-theme` is `eva` and `localStorage['nvim-theme']` is still `eva`.
-6. Resize the page to 1440×400 with the picker open → every `.tstyles-screen-row`'s bottom is ≤ the screen's bottom, and a `... N more below` row is present.
+Open projects.tsx on tokyonight. Mark the buffer (`document.querySelector('.nvim-content-pane > div').dataset.mark = 'kept'`) and note `getComputedStyle(document.querySelector('.nvim-content-pane')).backgroundColor`. Type `:tstyles` + Enter, then:
+1. `[...document.querySelectorAll('.tstyles-screen-row')].slice(0, 3).map(r => r.textContent)` → `['', '  Choose a style for this terminal', '  Up/Down to preview, Enter to keep, Esc to cancel']`; `.nvim-bg-wrapper` `data-theme` is still `tokyonight`; the highlighted row is `christmas` and no row contains `*`; `.nvim-editor-area` is `display: none` and `.nvim-titlebar` is visible; `.tstyles-screen`'s computed `backgroundColor` equals the noted one.
+2. Dispatch a keydown `Enter` with `repeat: true` (a held Enter from the command) → still `data-mode="menu"`, `data-theme` still `tokyonight`. ArrowUp → nothing changes. ArrowDown → `data-theme` is `eva`, and the selected row's text starts with `   > eva`.
+3. Enter → `data-mode="applied"`; rows contain `  Style applied: eva`, `NERV // EVA-02 PILOT INTERFACE` and `[PILOT // EVA-02] [LOC: ~]`; the last row's text is `Press ENTER or type command to continue`; `.tstyles-cursor--filledBox` exists. Holding Enter (keydown with `repeat: true`) → still applied. Shift alone → still applied.
+4. Press `a` → `.tstyles-screen` gone, `.nvim-editor-area` visible, `localStorage['nvim-theme'] === 'eva'`, and `document.querySelector('.nvim-content-pane > div').dataset.mark === 'kept'` (the buffer was hidden, not remounted, so it does not replay its animation).
+5. `:tstyles` again → `*` on eva and the highlight on eva. ArrowDown twice, Escape → `data-theme` is `eva` and `localStorage['nvim-theme']` is still `eva`. Then `:colorscheme gruvbox`, `:tstyles`, ArrowDown three times, Escape → `data-theme` is `gruvbox` and `localStorage['nvim-theme']` is `gruvbox`.
+6. Resize the page to 1440×400 with the picker open → no `.tstyles-screen-row` ends below the screen's bottom, and a `... N more below` row is present. Resize to 1440×250, Enter to keep the highlighted style → the last row is the continue line, the row before it holds the cursor, and no row ends below the screen's bottom. Resize back to 1440×900.
 7. Arrow to gitbash → contrast of the computed colours of an `item` row and the `keys` row against `#ffffff` is ≥ 3.0 and ≥ 4.5 respectively.
 8. Keep marquee → `.tstyles-cursor--vintage`; keep gitbash → `.tstyles-cursor--bar`.
 9. Emulate `prefersReducedMotion: reduce`, keep any style → `getComputedStyle(document.querySelector('.tstyles-cursor')).animationName === 'none'`.
@@ -707,7 +754,7 @@ git commit -m "feat: :tstyles opens the real TerminalStyles picker full-window"
 **Interfaces:**
 - Consumes: Task 7 `themeById`, `DEFAULT_WINDOW_TITLE`.
 - Produces: `<TitleBar title={active.title || DEFAULT_WINDOW_TITLE} />`; `document.title = active.title || baseTitle`, where `baseTitle` is `document.title` captured once on first render (`useRef`), updated in an effect on `theme`; `.nvim-bg-wrapper` gets `data-retro="true"` while `active.retro`.
-- CSS for `[data-retro="true"]`: `.nvim-bg-wrapper[data-retro="true"] .nvim-terminal { text-shadow: 0 0 1px currentColor, 0 0 6px color-mix(in srgb, currentColor 45%, transparent); }` and a `::after` on the wrapper: `position: fixed; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0, rgba(0, 0, 0, 0.16) 1px, transparent 1px, transparent 3px);`. Static: no animation.
+- CSS for `[data-retro="true"]`: `.nvim-bg-wrapper[data-retro="true"] :is(.nvim-terminal, .nvim-terminal *) { text-shadow: 0 0 1px currentColor, 0 0 6px color-mix(in srgb, currentColor 45%, transparent); }` (set on every element, so each span glows in its own colour rather than inheriting its parent's), and a `::after` on the wrapper: `position: fixed; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--nvim-bg) 35%, transparent) 0 1px, transparent 1px 3px);` (scan lines in the style's own background colour). Static: no animation.
 
 - [ ] **Step 1: Implement**
 
@@ -738,8 +785,9 @@ git commit -m "feat: each style sets the window title and kitty/phosphor glow"
 - Modify: `src/components/terminal/views/ProjectsView.js`, `src/components/terminal/views/HelpView.js`, `src/components/NeovimTerminal.css`
 
 **Interfaces:**
-- Consumes: `onRunTstyles` (unchanged prop; still `openTstyles` in `NeovimTerminal.js`).
-- Produces: the tryIt wrapper becomes `<span className="try-command" onPointerUp={(e) => { if (e.pointerType === 'touch') onRunTstyles(); }}>`: no `role`, `tabIndex`, `title`, `onClick` or `onKeyDown`. Remove the `tryReady` state, its comment and the `onComplete` on the last piece, and every `.try-command` CSS rule (the PR #20 code).
+- Consumes: `onRunTstyles` (unchanged prop; still `openTstyles` in `NeovimTerminal.js`, which ignores its argument until Task 11).
+- Produces: the tryIt wrapper becomes `<span className="try-command" onPointerUp={(e) => { if (e.pointerType === 'touch') onRunTstyles({ touch: true }); }}>`: no `role`, `tabIndex`, `title`, `onClick` or `onKeyDown`. Remove the `tryReady` state, its comment and the `onComplete` on the last piece, and every `.try-command` CSS rule (the PR #20 code).
+- Taps are checked by dispatching pointer events from the page, because the DevTools `click` sends a mouse pointer even under touch emulation: `el.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', bubbles: true }))`, and `pointerType: 'mouse'` for a mouse.
 - Copy: in ProjectsView `descAfter`, `Arrow through 15 bundled styles` → `Arrow through 20 bundled styles`; in HelpView, `Plus 15 styles from TerminalStyles` → `Plus 20 styles from TerminalStyles`.
 
 - [ ] **Step 1: Implement**
@@ -751,8 +799,8 @@ Expected: `Compiled successfully.`; `0`.
 
 - [ ] **Step 3: Browser checks**
 
-1. Desktop, projects.tsx: click the `.try-command` span (chrome-devtools `click`) → no `.tstyles-screen`. Its computed `cursor` is not `pointer`; it has no dashed border; `tabIndex` is -1.
-2. Emulate viewport `390x844x3,mobile,touch`, reload, open projects.tsx (on mobile the file tree is behind the sidebar toggle), tap the span → `.tstyles-screen` appears.
+1. Desktop, projects.tsx: click the `.try-command` span (chrome-devtools `click`), then dispatch a `mouse` pointerup on it → no `.tstyles-screen`. Its computed `cursor` is not `pointer`; it has no dashed border; `tabIndex` is -1.
+2. Emulate viewport `390x844x3,mobile,touch`, reload, open projects.tsx (press `p` on the start screen), dispatch a `touch` pointerup on the span → `.tstyles-screen` appears.
 3. projects.tsx text contains `Arrow through 20 bundled styles`; help.txt contains `Plus 20 styles from TerminalStyles`.
 
 - [ ] **Step 4: Commit**
@@ -767,11 +815,11 @@ git commit -m "feat: the tryIt line is text; a finger tap still opens the picker
 ### Task 11: Touch in the picker and phone widths
 
 **Files:**
-- Modify: `src/components/terminal/TStylesScreen.js`, `src/components/NeovimTerminal.css`
+- Modify: `src/components/terminal/TStylesScreen.js`, `src/components/NeovimTerminal.js`, `src/components/NeovimTerminal.css`
 
 **Interfaces:**
-- Consumes: Task 6 `menuRows` (`touch` flag), Task 8 component.
-- Produces: `touch` = `window.matchMedia('(hover: none) and (pointer: coarse)').matches`, kept in sync with the media query's `change` event. `onPointerUp` handlers act only when `e.pointerType === 'touch'`: an `item` row whose `index` is the highlight → same as Enter; another `item` row → move the highlight there and `onPreview`; the `keys` row → same as Escape; anywhere on the screen in `applied` mode → `onDone()`.
+- Consumes: Task 6 `menuRows` (`touch` flag), Task 8 component, Task 10's `onRunTstyles({ touch: true })`.
+- Produces: `openTstyles(opts)` stores `tstylesTouch = opts?.touch === true` in state (`handleCommand('tstyles')` stores `false`) and passes it as a new `TStylesScreen` prop `touchStart`. Inside the screen, `touch` starts as `touchStart` and turns true on the first finger tap on the screen: whoever opened the picker with a tap, or taps it, sees the tap instructions; whoever typed `:tstyles` sees the app's keys line. No media query. `onPointerUp` handlers act only when `e.pointerType === 'touch'`: an `item` row whose `index` is the highlight → same as Enter; another `item` row → move the highlight there and `onPreview`; the `keys` row → same as Escape; anywhere on the screen in `applied` mode → `onDone()`.
 - CSS: `@media (max-width: 768px) { .tstyles-screen { font-size: min(13px, calc((100vw - 16px) / 33)); padding: 0 8px; } }`, so 55 columns fit at 360 px.
 
 - [ ] **Step 1: Implement**
@@ -783,10 +831,11 @@ Expected: `Compiled successfully.`
 
 - [ ] **Step 3: Browser checks (emulate `360x740x3,mobile,touch`)**
 
+Taps are `touch` pointerups dispatched on the element, as in Task 10.
 1. Open the picker by tapping the tryIt line → the keys row reads `  Tap to preview, tap again to keep, tap here to cancel`; `.tstyles-screen` has `scrollWidth <= clientWidth`, and the keys row's right edge is inside the screen.
 2. Tap the `eva` row → `data-theme` is `eva`. Tap it again → `data-mode="applied"`. Tap anywhere → editor back, `localStorage['nvim-theme'] === 'eva'`.
 3. Open again, tap `forest`, tap the keys row → `data-theme` is `eva` again.
-4. Desktop 1440×900 without touch emulation: clicking a row does nothing.
+4. Desktop 1440×900 without emulation: `:tstyles` + Enter → the keys row reads `  Up/Down to preview, Enter to keep, Esc to cancel`; a `mouse` pointerup on a row and a chrome-devtools `click` on a row both change nothing.
 
 - [ ] **Step 4: Commit**
 
