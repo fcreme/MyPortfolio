@@ -1628,11 +1628,14 @@
 }
 
 /* Text rows over the backdrop, through the same see-through layer as
-   .nvim-content-pane, so hiding the editor does not brighten the window. */
+   .nvim-content-pane, so hiding the editor does not brighten the window.
+   The padding is a terminal window's margin (none on top: row 1 is always
+   blank); TStylesScreen.js counts rows and columns in the content box. */
 .tstyles-screen {
   position: relative;
   flex: 1;
   min-height: 0;
+  padding: 0 8px 8px;
   display: flex;
   flex-direction: column;
   font-family: var(--nvim-font);

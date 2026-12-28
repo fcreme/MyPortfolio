@@ -68,11 +68,16 @@ const TStylesScreen = ({ themes, startId, onPreview, onKeep, onCancel, onDone })
     const measure = () => {
       const cell = probe.getBoundingClientRect();
       const box = screen.getBoundingClientRect();
+      const style = window.getComputedStyle(screen);
+      const px = (value) => parseFloat(value) || 0;
+      // Text gets the content box: the padding is the window's margin.
+      const width = box.width - px(style.paddingLeft) - px(style.paddingRight);
+      const height = box.height - px(style.paddingTop) - px(style.paddingBottom);
       const charWidth = cell.width / PROBE.length;
       const lineHeight = cell.height;
       // Nothing measured (no layout yet) is 0, which the frame reads as unknown.
-      const rows = lineHeight > 0 ? Math.floor(box.height / lineHeight) : 0;
-      const columns = charWidth > 0 ? Math.floor(box.width / charWidth) : 0;
+      const rows = lineHeight > 0 ? Math.max(0, Math.floor(height / lineHeight)) : 0;
+      const columns = charWidth > 0 ? Math.max(0, Math.floor(width / charWidth)) : 0;
       setSize((prev) => (prev.rows === rows && prev.columns === columns ? prev : { rows, columns }));
     };
     measure();

@@ -24,6 +24,7 @@ const THEMES = [
 let host;
 let root;
 let calls;
+let padding;
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -36,6 +37,8 @@ beforeEach(() => {
 afterEach(() => {
   if (root) act(() => root.unmount());
   host.remove();
+  padding?.remove();
+  padding = null;
   delete window.matchMedia;
   delete window.ResizeObserver;
   jest.restoreAllMocks();
@@ -250,6 +253,23 @@ test('rows and columns come from measuring the screen and a probe cell, and a re
   expect(items()).toEqual(['0', '1', '2']);
   expect(texts().some((t) => t.includes('more'))).toBe(false);
   expect(texts()).toContain('  A halftone Christmas tree…');
+});
+
+test('padding is not room for text: rows and columns come from the content box', () => {
+  padding = document.createElement('style');
+  padding.textContent = '.tstyles-screen { padding: 0 8px 8px; }';
+  document.head.appendChild(padding);
+  // A cell of 8 x 20 and a content box of 240 x 76: 30 columns and 3 rows. Counting the
+  // padding (16 across, 8 down) would make it 32 columns and 4 rows.
+  layout({ screen: { width: 256, height: 84 }, probe: { width: 80, height: 20 } });
+  mount('tokyonight');
+  expect(texts()).toContain('  A halftone Christmas tree…');
+  settle();
+  press('ArrowDown');
+  press('Enter');
+  // The continue line takes the last of the 3 rows, after the prompt and its cursor.
+  expect(texts()).toEqual(['[PILOT [LOC: ~]', '> ', CONTINUE_LINE]);
+  expect(host.querySelector('.tstyles-cursor').parentElement).toBe(rowEls()[1]);
 });
 
 test('a short applied screen keeps the prompt and the continue line on screen', () => {
