@@ -303,7 +303,12 @@ const NeovimTerminal = () => {
     }
   }, []);
 
-  const handleTstylesDone = useCallback(() => setTstylesOpen(false), []);
+  // `command`: the ':' that ended the "Style applied" screen, which opens the
+  // command line as it would in the editor.
+  const handleTstylesDone = useCallback((options) => {
+    setTstylesOpen(false);
+    if (options?.command) setCommandMode(true);
+  }, []);
 
   const handleTstylesCancel = useCallback(() => {
     const previous = themeBeforePicker.current;

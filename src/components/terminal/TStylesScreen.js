@@ -131,9 +131,9 @@ const TStylesScreen = ({ themes, startId, touchStart = false, onPreview, onKeep,
     ready.current = false;
     onCancel();
   }, [onCancel]);
-  const done = useCallback(() => {
+  const done = useCallback((options) => {
     ready.current = false;
-    onDone();
+    onDone(options);
   }, [onDone]);
   const moveTo = useCallback((next) => {
     if (next === current.current.index) return;
@@ -145,7 +145,22 @@ const TStylesScreen = ({ themes, startId, touchStart = false, onPreview, onKeep,
     if (!ready.current) return;
     const { mode, index } = current.current;
     if (mode === 'applied') {
-      if (isContinueKey(e)) done();
+      if (!isContinueKey(e)) return;
+      // The editor never sees the key that ends this screen: React re-renders
+      // between window listeners and the editor's listener is swapped
+      // mid-dispatch. Two keys would show it. ':' opens the command line here,
+      // as Neovim does at this prompt (a bare ':', as the editor takes it).
+      const bare = !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (e.key === ':' && bare) {
+        e.preventDefault();
+        done({ command: true });
+        return;
+      }
+      // Ctrl+P, the editor's Telescope key, would open the print dialog the
+      // editor normally prevents (Cmd+P would on a Mac): here either one only
+      // ends the screen.
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) e.preventDefault();
+      done();
       return;
     }
     const action = menuAction(e);

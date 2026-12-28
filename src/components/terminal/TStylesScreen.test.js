@@ -62,6 +62,21 @@ const keydown = (key, init = {}) => window.dispatchEvent(new KeyboardEvent('keyd
 const press = (key, init) => act(() => {
   keydown(key, init);
 });
+// A cancelable keydown, returned so a test can see whether it was prevented.
+const pressEvent = (key, init = {}) => {
+  const e = new KeyboardEvent('keydown', { key, cancelable: true, ...init });
+  act(() => {
+    window.dispatchEvent(e);
+  });
+  return e;
+};
+// Keeps the start style and lets the applied screen take keys.
+const toApplied = () => {
+  mount('tokyonight');
+  settle();
+  press('Enter');
+  settle();
+};
 const screenEl = () => host.querySelector('.tstyles-screen');
 const rowEls = () => [...host.querySelectorAll('.tstyles-screen-row')];
 const texts = () => rowEls().map((r) => r.textContent);
@@ -226,6 +241,45 @@ test('a key right after Enter, before React re-renders, cannot skip the applied 
   expect(calls.onDone).not.toHaveBeenCalled();
   expect(screenEl().dataset.mode).toBe('applied');
 });
+
+test("':' on the applied screen ends it and asks for the command line, as Neovim does there", () => {
+  toApplied();
+  const e = pressEvent(':', { shiftKey: true });
+  expect(calls.onDone.mock.calls).toEqual([[{ command: true }]]);
+  // The command line takes the focus as this key lands: it must not type a second ':' there.
+  expect(e.defaultPrevented).toBe(true);
+});
+
+test.each([
+  ['Ctrl+P', { ctrlKey: true }],
+  ['Cmd+P', { metaKey: true }],
+])('%s on the applied screen only ends it: the browser does not get to print', (_, mods) => {
+  toApplied();
+  const e = pressEvent('p', mods);
+  expect(calls.onDone).toHaveBeenCalledTimes(1);
+  expect(calls.onDone).not.toHaveBeenCalledWith({ command: true });
+  expect(e.defaultPrevented).toBe(true);
+});
+
+test('any other key ends the applied screen as before, leaving the key to the browser', () => {
+  toApplied();
+  const e = pressEvent('a');
+  expect(calls.onDone).toHaveBeenCalledTimes(1);
+  expect(calls.onDone).not.toHaveBeenCalledWith({ command: true });
+  expect(e.defaultPrevented).toBe(false);
+});
+
+// The editor itself only opens the command line on a bare ':' (Shift aside).
+test.each([['Ctrl', { ctrlKey: true }], ['Cmd', { metaKey: true }], ['Alt', { altKey: true }]])(
+  "a ':' with %s ends the applied screen like any other key",
+  (_, mods) => {
+    toApplied();
+    const e = pressEvent(':', mods);
+    expect(calls.onDone).toHaveBeenCalledTimes(1);
+    expect(calls.onDone).not.toHaveBeenCalledWith({ command: true });
+    expect(e.defaultPrevented).toBe(false);
+  },
+);
 
 test("the cursor takes the kept style's shape and stops blinking under reduced motion", () => {
   window.matchMedia = jest.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
