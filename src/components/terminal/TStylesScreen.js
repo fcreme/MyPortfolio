@@ -26,9 +26,9 @@ const segStyle = (seg) => {
 
 const PROBE = '0000000000';
 
-// A phone sends a compatibility click after the pointerup, and the browser
-// hit-tests it once this screen is gone: it would land on the page under the
-// finger. A tap that closes the picker swallows that one click. The guard
+// A finger or pen tap is followed by a compatibility click, which the browser
+// hit-tests once this screen is gone: it would land on the page under the
+// tap. A tap that closes the picker swallows that one click. The guard
 // outlives the screen's unmount; it ends at the click, the next pointerdown or
 // after a second, whichever comes first.
 let releaseClickGuard = null;
@@ -171,8 +171,10 @@ const TStylesScreen = ({ themes, startId, touchStart = false, onPreview, onKeep,
     else moveTo(stepIndex(index, action === 'up' ? -1 : 1, themes.length));
   }, [themes, keep, cancel, done, moveTo]);
 
+  // Taps from a finger or a pen, which cannot type the keys. Not the mouse: the
+  // app takes no mouse input.
   const handlePointerUp = (e) => {
-    if (e.pointerType !== 'touch' || !ready.current) return;
+    if ((e.pointerType !== 'touch' && e.pointerType !== 'pen') || !ready.current) return;
     setTouch(true);
     const { mode, index } = current.current;
     if (mode === 'applied') {

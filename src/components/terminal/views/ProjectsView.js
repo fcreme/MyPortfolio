@@ -273,7 +273,8 @@ const ProjectsView = ({ onRunTstyles }) => {
             <Line n={l()}>
               <SpecialText speed={5} delay={next(0.02)} className="syn-property">{'    tryIt'}</SpecialText>
               <SpecialText speed={5} delay={next(0.01)} className="syn-operator">{': '}</SpecialText>
-              <span className="try-command" onPointerUp={(e) => { if (e.pointerType === 'touch') onRunTstyles({ touch: true }); }}>
+              {/* A finger or pen tap opens the picker; a mouse click does nothing. */}
+              <span className="try-command" onPointerUp={(e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen') onRunTstyles({ touch: true }); }}>
                 <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"run '}</SpecialText>
                 <SpecialText speed={6} delay={next(0.01)} className="syn-command">{project.tryCommand}</SpecialText>
                 <SpecialText speed={5} delay={next(0.01)} className="syn-string">{' right here"'}</SpecialText>

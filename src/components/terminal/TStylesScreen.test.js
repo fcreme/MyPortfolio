@@ -403,17 +403,33 @@ test('a touch tap on the keys row cancels', () => {
   expect(calls.onCancel).toHaveBeenCalledTimes(1);
 });
 
-test('taps before the menu is ready, and mouse or pen pointerups, do nothing', () => {
+test('taps before the menu is ready, and mouse pointerups, do nothing', () => {
   mount('tokyonight');
   pointerUp(rowOf('item', 2));
+  pointerUp(rowOf('item', 2), 'pen');
   settle();
   pointerUp(rowOf('item', 2), 'mouse');
-  pointerUp(rowOf('item', 0), 'pen');
+  pointerUp(rowOf('item', 0), 'mouse');
   pointerUp(rowOf('keys'), 'mouse');
   expect(calls.onPreview).not.toHaveBeenCalled();
   expect(calls.onKeep).not.toHaveBeenCalled();
   expect(calls.onCancel).not.toHaveBeenCalled();
   expect(texts()[2]).toBe(`  ${KEYS_LINE}`);
+});
+
+test('a pen taps like a finger: it previews, keeps, and its closing tap swallows the click', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('item', 2), 'pen');
+  expect(calls.onPreview.mock.calls).toEqual([['marquee']]);
+  expect(texts()[2]).toBe(`  ${TOUCH_KEYS_LINE}`);
+  pointerUp(rowOf('item', 2), 'pen');
+  expect(calls.onKeep.mock.calls).toEqual([['marquee']]);
+  settle();
+  pointerUp(rowOf('applied'), 'pen');
+  expect(calls.onDone).toHaveBeenCalledTimes(1);
+  unmount();
+  expect(clickBody()).toEqual({ result: false, reached: false });
 });
 
 test('a tap on any other row only switches the keys row to the tap instructions', () => {

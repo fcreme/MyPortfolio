@@ -115,7 +115,8 @@ const NeovimTerminal = () => {
   const [commandMode, setCommandMode] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [tstylesOpen, setTstylesOpen] = useState(false);
-  // Whether a finger opened the picker, so it starts on the tap instructions.
+  // Whether a tap (a finger or a pen) opened the picker, so it starts on the
+  // tap instructions.
   const [tstylesTouch, setTstylesTouch] = useState(false);
   // What to fall back to if the picker is dismissed instead of confirmed.
   const themeBeforePicker = useRef(null);
