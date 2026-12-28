@@ -1617,9 +1617,14 @@
 
 /* ===== TSTYLES SHELL SCREEN =====
    :tstyles hands the window to the picker, as :!tstyles would: the title bar
-   stays and everything under it is hidden (not unmounted, so the buffer does
-   not replay its animation) while TStylesScreen.js draws the app's text-mode
-   menu, then its "Style applied" screen, in its place. */
+   stays and everything under it is hidden while TStylesScreen.js draws the
+   app's text-mode menu, then its "Style applied" screen, in its place.
+   Hidden, not unmounted, so the buffer's JavaScript-driven effects (the typed
+   text, Motion's fade) do not replay. CSS animations do: display: none
+   cancels them and showing the element again starts them over. A CSS
+   animation added to the editor must therefore be one-shot (as the about
+   photo's reveal is, AboutView.js) or look right when it restarts. Anything
+   measured in there also reads 0 while hidden (see TildeFiller). */
 .nvim-terminal--shell .nvim-editor-area,
 .nvim-terminal--shell .terminal-panel,
 .nvim-terminal--shell .nvim-statusline-wrap,

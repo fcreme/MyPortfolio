@@ -1,8 +1,40 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Line, Empty } from '../Line';
 import { DitherShader } from '../../ui/dither-shader';
 import { SpecialText } from '../../ui/special-text';
 import { CvLink } from '../CvLink';
+
+// The reveal is a CSS animation, and the style picker hides the editor with
+// display: none, which starts CSS animations over when it is shown again. So
+// it plays once: when it ends, the class goes and the photo keeps the opacity
+// the animation ended on (the 0.9 shows only where the animation never runs).
+const ProfilePhoto = () => {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div
+      className={revealed ? undefined : 'image-glitch-reveal'}
+      onAnimationEnd={(e) => {
+        if (e.animationName === 'imageGlitchReveal') setRevealed(true);
+      }}
+      style={{
+        width: '200px',
+        height: '200px',
+        margin: '10px 0 10px 40px',
+        border: '1px solid rgba(255, 255, 255, 0.1)',
+        overflow: 'hidden',
+        opacity: revealed ? 1 : 0.9,
+      }}
+    >
+      <DitherShader
+        src="/felinn.jpeg"
+        gridSize={2}
+        ditherMode="bayer"
+        colorMode="grayscale"
+        className="w-full h-full"
+      />
+    </div>
+  );
+};
 
 const AboutView = () => {
   let n = 0;
@@ -34,22 +66,7 @@ const AboutView = () => {
         <SpecialText speed={5} delay={next(0.005)} className="syn-tag">{' />'}</SpecialText>
       </Line>
       <Empty n={l()} />
-      <div className="image-glitch-reveal" style={{
-        width: '200px',
-        height: '200px',
-        margin: '10px 0 10px 40px',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        overflow: 'hidden',
-        opacity: 0.9
-      }}>
-        <DitherShader
-          src="/felinn.jpeg"
-          gridSize={2}
-          ditherMode="bayer"
-          colorMode="grayscale"
-          className="w-full h-full"
-        />
-      </div>
+      <ProfilePhoto />
       <Empty n={l()} />
       <Line n={l()}>
         <SpecialText speed={5} delay={next()} className="syn-heading-marker">{'## '}</SpecialText>

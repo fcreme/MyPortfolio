@@ -59,24 +59,35 @@ const TildeFiller = () => {
   const [tildeCount, setTildeCount] = useState(20);
 
   useEffect(() => {
+    // Mounted with 20 lines, so the filler is there to find its pane; the pane
+    // is kept here because the filler unmounts when no lines fit.
+    const pane = containerRef.current?.parentElement;
+    if (!pane) return undefined;
     const update = () => {
-      if (containerRef.current) {
-        const parent = containerRef.current.parentElement;
-        if (parent) {
-          const contentHeight = parent.scrollHeight - containerRef.current.offsetHeight;
-          const viewHeight = parent.clientHeight;
-          const remaining = Math.max(0, viewHeight - contentHeight);
-          const lines = Math.floor(remaining / 22);
-          setTildeCount(lines);
-        }
-      }
+      // While the style picker hides the editor (display: none) the pane
+      // measures 0: keep the count until it is shown again.
+      if (pane.clientHeight === 0) return;
+      const own = containerRef.current ? containerRef.current.offsetHeight : 0;
+      const contentHeight = pane.scrollHeight - own;
+      const remaining = Math.max(0, pane.clientHeight - contentHeight);
+      setTildeCount(Math.floor(remaining / 22));
     };
     update();
     const timer = setTimeout(update, 100);
-    window.addEventListener('resize', update);
+    if (typeof window.ResizeObserver !== 'function') {
+      window.addEventListener('resize', update);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('resize', update);
+      };
+    }
+    // The pane resizes with the window, and from 0 when the picker closes,
+    // which no window event reports.
+    const observer = new window.ResizeObserver(update);
+    observer.observe(pane);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('resize', update);
+      observer.disconnect();
     };
   }, []);
 
@@ -585,7 +596,8 @@ const NeovimTerminal = () => {
         <div className={`nvim-terminal${tstylesOpen ? ' nvim-terminal--shell' : ''}`}>
           <TitleBar title={active.title || DEFAULT_WINDOW_TITLE} />
           {/* Neovim hands the window to the picker: the editor below is hidden,
-              not unmounted, so the buffer does not replay its animation. */}
+              not unmounted, so the buffer's scripted animation does not replay
+              (CSS animations would: see the note in NeovimTerminal.css). */}
           {tstylesOpen && (
             <TStylesScreen
               themes={PICKER_THEMES}
