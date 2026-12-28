@@ -21,7 +21,7 @@ import { findFile } from './terminal/files';
 import { isTypingTarget } from './terminal/keyboard';
 import TStylesScreen from './terminal/TStylesScreen';
 import Backdrop from './terminal/Backdrop';
-import { isTheme, themeById, DEFAULT_THEME, PICKER_THEMES } from './terminal/themes';
+import { isTheme, themeById, DEFAULT_THEME, PICKER_THEMES, DEFAULT_WINDOW_TITLE } from './terminal/themes';
 // Cascadia Code is what every TerminalStyles style names as its font. The
 // variable build carries 200-700 in one file, and unicode-range means only the
 // latin subset (47 KB) is fetched for this page.
@@ -511,6 +511,12 @@ const NeovimTerminal = () => {
 
   const active = themeById(theme);
 
+  // The page's own title, captured once; themes without a title of their own restore it.
+  const baseTitle = useRef(document.title);
+  useEffect(() => {
+    document.title = active.title || baseTitle.current;
+  }, [active.title]);
+
   const renderView = () => {
     const props = { onNavigate: handleSelectFile };
 
@@ -546,7 +552,11 @@ const NeovimTerminal = () => {
   };
 
   return (
-    <div className="nvim-bg-wrapper" data-theme={theme}>
+    <div
+      className="nvim-bg-wrapper"
+      data-theme={theme}
+      data-retro={active.retro ? 'true' : undefined}
+    >
       {/* While the picker is open, a backdrop loads only once the highlight rests. */}
       <Backdrop
         src={active.backdrop}
@@ -569,7 +579,7 @@ const NeovimTerminal = () => {
 
       {appPhase === 'editor' && (
         <div className={`nvim-terminal${tstylesOpen ? ' nvim-terminal--shell' : ''}`}>
-          <TitleBar />
+          <TitleBar title={active.title || DEFAULT_WINDOW_TITLE} />
           {/* Neovim hands the window to the picker: the editor below is hidden,
               not unmounted, so the buffer does not replay its animation. */}
           {tstylesOpen && (

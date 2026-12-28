@@ -1709,3 +1709,18 @@
   border-bottom-color: var(--nvim-string);
   outline: none;
 }
+
+/* CRT look for the retro styles (kitty, phosphor): a static glow on all text
+   and scan lines in the style's own background colour. */
+.nvim-bg-wrapper[data-retro="true"] :is(.nvim-terminal, .nvim-terminal *) {
+  text-shadow: 0 0 1px currentColor, 0 0 6px color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.nvim-bg-wrapper[data-retro="true"]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--nvim-bg) 35%, transparent) 0 1px, transparent 1px 3px);
+}
