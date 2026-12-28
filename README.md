@@ -21,12 +21,15 @@ The portfolio of an AI engineer, built with React and styled as a fully interact
 
 The backdrops behind the `:tstyles` styles are the animated GIFs each style
 pairs itself with, taken from the `gifs` branch of
-[TerminalStyles](https://github.com/fcreme/TerminalStyles). Most are copied
-byte for byte, including the newer christmas and koholint. Two were re-encoded
-smaller to keep each backdrop under 1 MB, at the same dimensions and still
-looping forever: `octopus.gif` keeps every second frame (120 to 60) and
-`skyline.gif` every third (114 to 38). The gitbash, phosphor and sober styles
-have no artwork, only a plain background colour. The backdrops are loaded only
+[TerminalStyles](https://github.com/fcreme/TerminalStyles). Six are copied byte
+for byte (christmas, garden-rain, kitty, koholint, lain, rain). golden-forest
+and snowday are the originals from before TerminalStyles cropped the artist's
+signature off them, so it still shows here. The rest were re-encoded smaller to
+keep each backdrop to about 1 MB or under, at the same dimensions and still
+looping forever, keeping every frame (forest, umbrella), every second frame
+(marquee, tombraider, octopus) or every third (eva, ex-machina, neon-rain,
+skyline). The gitbash, phosphor and sober styles have no artwork, only a plain
+background colour. The backdrops are loaded only
 when their style is selected, so the page's own background is all a visitor
 downloads unless they go looking.
 
