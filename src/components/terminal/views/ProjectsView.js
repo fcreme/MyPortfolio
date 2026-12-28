@@ -80,10 +80,6 @@ const packTechnologies = (items) => {
 
 const ProjectsView = ({ onRunTstyles }) => {
   const [linkReady, setLinkReady] = useState({});
-  // The tryIt button's dashed underline is the button's own border, which
-  // the scrambling text can't hide: it switches on once the text is in,
-  // signalled by the last piece, which starts last and runs longest.
-  const [tryReady, setTryReady] = useState({});
   const projects = [
     {
       title: 'TerminalStyles - Terminal Theme Switcher',
@@ -98,7 +94,7 @@ const ProjectsView = ({ onRunTstyles }) => {
       descLinkImg: '/tstyles-demo.webp',
       descLinkWidth: 320,
       descLinkHeight: 192,
-      descAfter: '. Arrow through 15 bundled styles previewing each one in the current tab, Enter keeps it and Esc reverts exactly how it was. Sets color scheme, cursor, font, opacity and background in one command, and installs coding fonts from their official sources. Works on Windows Terminal, Terminal.app, iTerm2 and anything speaking OSC sequences, styling zsh and bash as well as PowerShell.',
+      descAfter: '. Arrow through 20 bundled styles previewing each one in the current tab, Enter keeps it and Esc reverts exactly how it was. Sets color scheme, cursor, font, opacity and background in one command, and installs coding fonts from their official sources. Works on Windows Terminal, Terminal.app, iTerm2 and anything speaking OSC sequences, styling zsh and bash as well as PowerShell.',
       technologies: ['PowerShell', 'Pester', 'ANSI / OSC', 'Windows Terminal', 'iTerm2'],
       tryCommand: ':tstyles',
       liveUrl: 'https://www.powershellgallery.com/packages/TerminalStyles',
@@ -277,21 +273,11 @@ const ProjectsView = ({ onRunTstyles }) => {
             <Line n={l()}>
               <SpecialText speed={5} delay={next(0.02)} className="syn-property">{'    tryIt'}</SpecialText>
               <SpecialText speed={5} delay={next(0.01)} className="syn-operator">{': '}</SpecialText>
-              <span
-                className={tryReady[idx] ? 'try-command is-ready' : 'try-command'}
-                onClick={onRunTstyles}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Enter' && e.key !== ' ') return;
-                  e.preventDefault();
-                  onRunTstyles();
-                }}
-                role="button"
-                tabIndex={0}
-                title="Open the style picker"
-              >
+              {/* A finger or pen tap opens the picker; a mouse click does nothing. */}
+              <span className="try-command" onPointerUp={(e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen') onRunTstyles({ touch: true }); }}>
                 <SpecialText speed={5} delay={next(0.01)} className="syn-string">{'"run '}</SpecialText>
                 <SpecialText speed={6} delay={next(0.01)} className="syn-command">{project.tryCommand}</SpecialText>
-                <SpecialText speed={5} delay={next(0.01)} className="syn-string" onComplete={() => setTryReady(prev => ({...prev, [idx]: true}))}>{' right here"'}</SpecialText>
+                <SpecialText speed={5} delay={next(0.01)} className="syn-string">{' right here"'}</SpecialText>
               </span>
               <SpecialText speed={5} delay={next(0.01)} className="syn-punctuation">,</SpecialText>
             </Line>

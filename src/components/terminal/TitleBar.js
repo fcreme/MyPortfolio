@@ -1,6 +1,6 @@
 import React from 'react';
 
-const TitleBar = () => {
+const TitleBar = ({ title }) => {
   return (
     <div className="nvim-titlebar">
       <div className="titlebar-dots">
@@ -9,7 +9,7 @@ const TitleBar = () => {
         <span className="titlebar-dot green" />
       </div>
       <span className="titlebar-text">
-        felipe@portfolio:~/felipe-portfolio — nvim .
+        {title}
       </span>
       <div style={{ width: 52 }} />
     </div>

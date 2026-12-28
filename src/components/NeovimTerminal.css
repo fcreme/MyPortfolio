@@ -1,9 +1,7 @@
 /* ===== THEME DEFINITIONS ===== */
 [data-theme="tokyonight"] {
-  --nvim-bg-image: url(../assets/themes/residentevil.webp);
   --nvim-font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image-opacity: 1;
   --nvim-bg-tint: linear-gradient(155deg, rgba(15, 15, 30, 0.42) 0%, rgba(30, 41, 80, 0.5) 55%, rgba(15, 15, 30, 0.66) 100%);
   --nvim-bg: #0f0f1e;
   --nvim-bg-transparent: rgba(15, 15, 30, 0.75);
@@ -60,13 +58,17 @@
   --nvim-lazy-title: #c084fc;
   --nvim-lazy-loading: #fbbf24;
   --nvim-submit-hover: #93c5fd;
+  --tstyles-yellow: var(--nvim-function);
+  --tstyles-gray: var(--nvim-fg-current);
+  --tstyles-cyan: var(--nvim-type);
+  --tstyles-green: var(--nvim-string);
+  --tstyles-hint: var(--nvim-fg-dim);
+  --tstyles-cursor: var(--nvim-cursor-bg);
 }
 
 [data-theme="gruvbox"] {
-  --nvim-bg-image: url(../assets/themes/residentevil.webp);
   --nvim-font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image-opacity: 1;
   --nvim-bg-tint: linear-gradient(155deg, rgba(40, 40, 40, 0.42) 0%, rgba(69, 63, 47, 0.5) 55%, rgba(40, 40, 40, 0.66) 100%);
   --nvim-bg: #282828;
   --nvim-bg-transparent: rgba(40, 40, 40, 0.75);
@@ -123,13 +125,17 @@
   --nvim-lazy-title: #d3869b;
   --nvim-lazy-loading: #fabd2f;
   --nvim-submit-hover: #8ec07c;
+  --tstyles-yellow: var(--nvim-function);
+  --tstyles-gray: var(--nvim-fg-current);
+  --tstyles-cyan: var(--nvim-type);
+  --tstyles-green: var(--nvim-string);
+  --tstyles-hint: var(--nvim-fg-dim);
+  --tstyles-cursor: var(--nvim-cursor-bg);
 }
 
 [data-theme="catppuccin"] {
-  --nvim-bg-image: url(../assets/themes/residentevil.webp);
   --nvim-font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   --nvim-font-weight: 400;
-  --nvim-bg-image-opacity: 1;
   --nvim-bg-tint: linear-gradient(155deg, rgba(30, 30, 46, 0.42) 0%, rgba(52, 60, 92, 0.5) 55%, rgba(30, 30, 46, 0.66) 100%);
   --nvim-bg: #1e1e2e;
   --nvim-bg-transparent: rgba(30, 30, 46, 0.75);
@@ -186,6 +192,12 @@
   --nvim-lazy-title: #cba6f7;
   --nvim-lazy-loading: #f9e2af;
   --nvim-submit-hover: #89dceb;
+  --tstyles-yellow: var(--nvim-function);
+  --tstyles-gray: var(--nvim-fg-current);
+  --tstyles-cyan: var(--nvim-type);
+  --tstyles-green: var(--nvim-string);
+  --tstyles-hint: var(--nvim-fg-dim);
+  --tstyles-cursor: var(--nvim-cursor-bg);
 }
 
 /* ===== GIF BACKGROUND WRAPPER ===== */
@@ -200,19 +212,24 @@
   overflow: hidden;
 }
 
-.nvim-bg-gif {
+/* One per picture that Backdrop.js has up: usually one, two while a new
+   picture fades in over the old. The picture, its position and its opacity
+   are set inline per layer. */
+.nvim-backdrop-layer {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  background-image: var(--nvim-bg-image);
+  inset: 0;
   background-size: cover;
-  background-position: center center;
   background-repeat: no-repeat;
   z-index: 0;
-  opacity: var(--nvim-bg-image-opacity, 1);
+  transition: opacity 150ms ease;
+}
+
+/* Backdrop.js swaps outright under reduced motion; this keeps an opacity
+   change on the same picture from animating as well. */
+@media (prefers-reduced-motion: reduce) {
+  .nvim-backdrop-layer {
+    transition: none;
+  }
 }
 
 /* The theme's own colours washed over the image. Without this every style
@@ -1598,150 +1615,102 @@
   }
 }
 
-/* ===== TSTYLES PICKER =====
-   Anchored bottom-right and deliberately narrow: the point of the picker is
-   watching the buffer behind it change, so it must not cover the buffer. */
-.tstyles-panel {
-  position: fixed;
-  right: 24px;
-  bottom: 64px;
-  z-index: 300;
-  width: 320px;
-  max-width: calc(100vw - 32px);
+/* ===== TSTYLES SHELL SCREEN =====
+   :tstyles hands the window to the picker, as :!tstyles would: the title bar
+   stays and everything under it is hidden while TStylesScreen.js draws the
+   app's text-mode menu, then its "Style applied" screen, in its place.
+   Hidden, not unmounted, so the buffer's JavaScript-driven effects (the typed
+   text, Motion's fade) do not replay. CSS animations do: display: none
+   cancels them and showing the element again starts them over. A CSS
+   animation added to the editor must therefore be one-shot (as the about
+   photo's reveal is, AboutView.js) or look right when it restarts. Anything
+   measured in there also reads 0 while hidden (see TildeFiller). */
+.nvim-terminal--shell .nvim-editor-area,
+.nvim-terminal--shell .terminal-panel,
+.nvim-terminal--shell .nvim-statusline-wrap,
+.nvim-terminal--shell .mobile-sidebar-toggle {
+  display: none;
+}
+
+/* Text rows over the backdrop, through the same see-through layer as
+   .nvim-content-pane, so hiding the editor does not brighten the window.
+   The padding is a terminal window's margin (none on top: row 1 is always
+   blank); TStylesScreen.js counts rows and columns in the content box. */
+.tstyles-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 8px;
   display: flex;
   flex-direction: column;
-  background: var(--nvim-bg-overlay-deep);
-  border: 1px solid var(--nvim-border-stronger);
-  border-radius: 6px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
-  font-family: var(--nvim-font, 'JetBrains Mono', 'Fira Code', 'Consolas', monospace);
-  font-size: 13px;
+  font-family: var(--nvim-font);
+  font-weight: var(--nvim-font-weight);
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: pre;
   overflow: hidden;
-}
-
-.tstyles-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--nvim-border-strong);
   background: var(--nvim-bg-transparent);
 }
 
-.tstyles-title { color: var(--nvim-keyword); font-weight: 600; }
-.tstyles-count { color: var(--nvim-fg-dim); font-size: 11px; }
-
-.tstyles-list {
-  max-height: 300px;
-  overflow-y: auto;
-  padding: 4px 0;
-}
-
-.tstyles-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 12px;
-  cursor: pointer;
-  color: var(--nvim-fg-muted);
-  line-height: 20px;
-}
-
-.tstyles-row:hover { background: var(--nvim-bg-hover); }
-
-.tstyles-row-selected {
-  background: var(--nvim-bg-selected);
-  color: var(--nvim-fg-bright);
-}
-
-.tstyles-marker {
-  width: 8px;
-  color: var(--nvim-string);
-  font-weight: 700;
-}
-
-.tstyles-swatch { display: inline-flex; gap: 3px; }
-
-.tstyles-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.tstyles-name { flex: 1; }
-
-.tstyles-origin {
-  font-size: 10px;
-  color: var(--nvim-fg-dimmest);
-  border: 1px solid var(--nvim-border-strong);
-  border-radius: 3px;
-  padding: 0 4px;
-}
-
-.tstyles-blurb {
-  padding: 6px 12px;
-  color: var(--nvim-comment);
-  font-style: italic;
-  font-size: 11px;
-  border-top: 1px solid var(--nvim-border-strong);
-  min-height: 20px;
-}
-
-.tstyles-footer {
-  display: flex;
-  gap: 12px;
-  padding: 6px 12px;
-  border-top: 1px solid var(--nvim-border-strong);
-  background: var(--nvim-bg-transparent);
-}
-
-.tstyles-hint {
-  color: var(--nvim-fg-dim);
-  font-size: 10px;
-}
-
+/* 55 columns fit at 360px: the 16px is the two 8px sides. */
 @media (max-width: 768px) {
-  .tstyles-panel { right: 12px; left: 12px; bottom: 56px; width: auto; }
-  .tstyles-list { max-height: 200px; }
+  .tstyles-screen {
+    font-size: min(13px, calc((100vw - 16px) / 33));
+  }
 }
 
-/* The ":tstyles" mention in projects.tsx is pressable, so a phone can reach
-   the picker without a way to type a colon. Its dashed underline is this
-   span's own border, which the scrambling text inside can't hide, so it
-   stays transparent until ProjectsView marks the text in (.is-ready). */
-.try-command {
-  cursor: pointer;
-  border-bottom: 1px dashed transparent;
-  transition: border-bottom-color 0.15s;
+/* Ten zeros, measured for the character width and the line height. */
+.tstyles-screen-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-/* Before the hover rule: same specificity, so hover still wins. */
-.try-command.is-ready {
-  border-bottom-color: var(--nvim-border-stronger);
+/* A blank row still takes up its line. */
+.tstyles-screen-row:empty::before {
+  content: ' ';
 }
 
-.try-command:hover,
-.try-command:focus-visible {
-  background: var(--nvim-bg-hover);
-  border-bottom-color: var(--nvim-string);
-  outline: none;
+/* Neovim asks to continue on the last row of the window. */
+.tstyles-screen-row[data-kind="continue"] {
+  margin-top: auto;
 }
 
-.tstyles-action {
-  background: none;
-  border: 1px solid var(--nvim-border-strong);
-  border-radius: 3px;
-  padding: 2px 6px;
-  font-family: inherit;
-  font-size: 10px;
-  color: var(--nvim-fg-dim);
-  cursor: pointer;
+.tstyles-cursor {
+  display: inline-block;
+  width: 1ch;
+  height: 1.2em;
+  vertical-align: text-bottom;
+  background: var(--tstyles-cursor);
+  animation: blink 1s step-end infinite;
 }
 
-.tstyles-action:hover,
-.tstyles-action:focus-visible {
-  color: var(--nvim-fg-bright);
-  border-color: var(--nvim-string);
-  outline: none;
+.tstyles-cursor--vintage {
+  height: 0.3em;
+  vertical-align: baseline;
+}
+
+.tstyles-cursor--bar {
+  width: 2px;
+}
+
+.tstyles-cursor--still {
+  animation: none;
+}
+
+/* CRT look for the retro styles (kitty, phosphor): a static glow on all text
+   and scan lines in the style's own background colour. */
+.nvim-bg-wrapper[data-retro="true"] :is(.nvim-terminal, .nvim-terminal *) {
+  text-shadow: 0 0 1px currentColor, 0 0 6px color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.nvim-bg-wrapper[data-retro="true"]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--nvim-bg) 35%, transparent) 0 1px, transparent 1px 3px);
 }

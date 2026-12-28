@@ -95,7 +95,7 @@ const HelpView = () => {
       </Line>
       <Empty n={l()} />
       <Line n={l()}>
-        <span className="syn-comment">{'  " Plus 15 styles from TerminalStyles — run :tstyles to'}</span>
+        <span className="syn-comment">{'  " Plus 20 styles from TerminalStyles — run :tstyles to'}</span>
       </Line>
       <Line n={l()}>
         <span className="syn-comment">{'  " page through them, Enter keeps one, Esc puts it back.'}</span>

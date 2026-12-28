@@ -19,8 +19,9 @@ import PackageJsonView from './terminal/views/PackageJsonView';
 import HelpView from './terminal/views/HelpView';
 import { findFile } from './terminal/files';
 import { isTypingTarget } from './terminal/keyboard';
-import TStyles from './terminal/TStyles';
-import { isTheme, DEFAULT_THEME } from './terminal/themes';
+import TStylesScreen from './terminal/TStylesScreen';
+import Backdrop from './terminal/Backdrop';
+import { isTheme, themeById, DEFAULT_THEME, PICKER_THEMES, DEFAULT_WINDOW_TITLE } from './terminal/themes';
 // Cascadia Code is what every TerminalStyles style names as its font. The
 // variable build carries 200-700 in one file, and unicode-range means only the
 // latin subset (47 KB) is fetched for this page.
@@ -58,24 +59,35 @@ const TildeFiller = () => {
   const [tildeCount, setTildeCount] = useState(20);
 
   useEffect(() => {
+    // Mounted with 20 lines, so the filler is there to find its pane; the pane
+    // is kept here because the filler unmounts when no lines fit.
+    const pane = containerRef.current?.parentElement;
+    if (!pane) return undefined;
     const update = () => {
-      if (containerRef.current) {
-        const parent = containerRef.current.parentElement;
-        if (parent) {
-          const contentHeight = parent.scrollHeight - containerRef.current.offsetHeight;
-          const viewHeight = parent.clientHeight;
-          const remaining = Math.max(0, viewHeight - contentHeight);
-          const lines = Math.floor(remaining / 22);
-          setTildeCount(lines);
-        }
-      }
+      // While the style picker hides the editor (display: none) the pane
+      // measures 0: keep the count until it is shown again.
+      if (pane.clientHeight === 0) return;
+      const own = containerRef.current ? containerRef.current.offsetHeight : 0;
+      const contentHeight = pane.scrollHeight - own;
+      const remaining = Math.max(0, pane.clientHeight - contentHeight);
+      setTildeCount(Math.floor(remaining / 22));
     };
     update();
     const timer = setTimeout(update, 100);
-    window.addEventListener('resize', update);
+    if (typeof window.ResizeObserver !== 'function') {
+      window.addEventListener('resize', update);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('resize', update);
+      };
+    }
+    // The pane resizes with the window, and from 0 when the picker closes,
+    // which no window event reports.
+    const observer = new window.ResizeObserver(update);
+    observer.observe(pane);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('resize', update);
+      observer.disconnect();
     };
   }, []);
 
@@ -103,6 +115,9 @@ const NeovimTerminal = () => {
   const [commandMode, setCommandMode] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [tstylesOpen, setTstylesOpen] = useState(false);
+  // Whether a tap (a finger or a pen) opened the picker, so it starts on the
+  // tap instructions.
+  const [tstylesTouch, setTstylesTouch] = useState(false);
   // What to fall back to if the picker is dismissed instead of confirmed.
   const themeBeforePicker = useRef(null);
   const [theme, setTheme] = useState(readStoredTheme);
@@ -228,6 +243,7 @@ const NeovimTerminal = () => {
     if (trimmed.toLowerCase() === 'tstyles') {
       showCommandEcho(':tstyles');
       themeBeforePicker.current = theme;
+      setTstylesTouch(false);
       setTstylesOpen(true);
       return;
     }
@@ -268,19 +284,32 @@ const NeovimTerminal = () => {
     showCommandEcho(`E492: Not an editor command: ${trimmed}`, 3000);
   }, [showCommandEcho, theme]);
 
-  const openTstyles = useCallback(() => {
+  const openTstyles = useCallback((opts) => {
     themeBeforePicker.current = theme;
+    setTstylesTouch(opts?.touch === true);
     setTstylesOpen(true);
   }, [theme]);
 
   const handleTstylesPreview = useCallback((id) => setTheme(id), []);
 
-  const handleTstylesCommit = useCallback((id) => {
+  // Saved here rather than by the effect above, which waits for the picker to
+  // close: the "Style applied" screen that follows is still the picker.
+  const handleTstylesKeep = useCallback((id) => {
     themeBeforePicker.current = null;
     setTheme(id);
+    try {
+      localStorage.setItem('nvim-theme', id);
+    } catch {
+      // Storage blocked — the theme still applies for this session.
+    }
+  }, []);
+
+  // `command`: the ':' that ended the "Style applied" screen, which opens the
+  // command line as it would in the editor.
+  const handleTstylesDone = useCallback((options) => {
     setTstylesOpen(false);
-    showCommandEcho(`:colorscheme ${id}`);
-  }, [showCommandEcho]);
+    if (options?.command) setCommandMode(true);
+  }, []);
 
   const handleTstylesCancel = useCallback(() => {
     const previous = themeBeforePicker.current;
@@ -501,6 +530,14 @@ const NeovimTerminal = () => {
 
   const cursorValue = useMemo(() => ({ cursorLine }), [cursorLine]);
 
+  const active = themeById(theme);
+
+  // The page's own title, captured once; themes without a title of their own restore it.
+  const baseTitle = useRef(document.title);
+  useEffect(() => {
+    document.title = active.title || baseTitle.current;
+  }, [active.title]);
+
   const renderView = () => {
     const props = { onNavigate: handleSelectFile };
 
@@ -536,8 +573,18 @@ const NeovimTerminal = () => {
   };
 
   return (
-    <div className="nvim-bg-wrapper" data-theme={theme}>
-      <div className="nvim-bg-gif" />
+    <div
+      className="nvim-bg-wrapper"
+      data-theme={theme}
+      data-retro={active.retro ? 'true' : undefined}
+    >
+      {/* While the picker is open, a backdrop loads only once the highlight rests. */}
+      <Backdrop
+        src={active.backdrop}
+        opacity={active.backdropOpacity}
+        position={active.backdropPosition}
+        settleMs={tstylesOpen ? 200 : 0}
+      />
       <div className="nvim-bg-tint" />
 
       {appPhase === 'loading' && (
@@ -552,8 +599,22 @@ const NeovimTerminal = () => {
       )}
 
       {appPhase === 'editor' && (
-        <div className="nvim-terminal">
-          <TitleBar />
+        <div className={`nvim-terminal${tstylesOpen ? ' nvim-terminal--shell' : ''}`}>
+          <TitleBar title={active.title || DEFAULT_WINDOW_TITLE} />
+          {/* Neovim hands the window to the picker: the editor below is hidden,
+              not unmounted, so the buffer's scripted animation does not replay
+              (CSS animations would: see the note in NeovimTerminal.css). */}
+          {tstylesOpen && (
+            <TStylesScreen
+              themes={PICKER_THEMES}
+              startId={themeBeforePicker.current ?? theme}
+              touchStart={tstylesTouch}
+              onPreview={handleTstylesPreview}
+              onKeep={handleTstylesKeep}
+              onCancel={handleTstylesCancel}
+              onDone={handleTstylesDone}
+            />
+          )}
           <div className="nvim-editor-area">
             <div
               className={`sidebar-overlay${sidebarOpen && isMobile ? ' visible' : ''}`}
@@ -608,15 +669,6 @@ const NeovimTerminal = () => {
             {sidebarOpen ? '✕' : '☰'}
           </button>
         </div>
-      )}
-
-      {tstylesOpen && (
-        <TStyles
-          startedOn={theme}
-          onPreview={handleTstylesPreview}
-          onCommit={handleTstylesCommit}
-          onCancel={handleTstylesCancel}
-        />
       )}
 
       {telescopeOpen && (
