@@ -20,12 +20,26 @@ The portfolio of an AI engineer, built with React and styled as a fully interact
 ## Theme artwork
 
 The backdrops behind the `:tstyles` styles are the animated GIFs each style
-pairs itself with, taken verbatim from the `gifs` branch of
-[TerminalStyles](https://github.com/fcreme/TerminalStyles). They are loaded only
+pairs itself with, taken from the `gifs` branch of
+[TerminalStyles](https://github.com/fcreme/TerminalStyles). Most are copied
+byte for byte, including the newer christmas and koholint. Two were re-encoded
+smaller to keep each backdrop under 1 MB, at the same dimensions and still
+looping forever: `octopus.gif` keeps every second frame (120 to 60) and
+`skyline.gif` every third (114 to 38). The gitbash, phosphor and sober styles
+have no artwork, only a plain background colour. The backdrops are loaded only
 when their style is selected, so the page's own background is all a visitor
-downloads unless they go looking. They are other people's work, used here as
-decoration:
-the pixel-art pieces carry their artists' signatures (several are by
+downloads unless they go looking.
+
+The christmas and octopus backdrops are rendered by TerminalStyles' scripts from
+the [ascii-magic-art](https://github.com/kailashsr38/ascii-magic-art) pieces by
+ASCII Magic ([christmas-tree](https://www.ascii-magic.com/ascii/christmas-tree),
+[octopus](https://www.ascii-magic.com/ascii/octopus)). The koholint backdrop is
+the opening scene of Link's Awakening (Link on driftwood at sea), a game still,
+and skyline is a pixel-art night city; neither carries a signature or a stated
+source.
+
+They are other people's work, used here as decoration:
+most of the pixel-art pieces carry their artists' signatures (several are by
 [anasabdin](https://anasabdin.itch.io/)), and the film and game stills remain
 the property of their rights holders. Nothing here is claimed as original art.
 
