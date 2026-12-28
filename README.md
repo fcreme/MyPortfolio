@@ -29,19 +29,19 @@ keep each backdrop to about 1 MB or under, at the same dimensions and still
 looping forever, keeping every frame (forest, umbrella), every second frame
 (marquee, tombraider, octopus) or every third (eva, ex-machina, neon-rain,
 skyline). The gitbash, phosphor and sober styles have no artwork, only a plain
-background colour. The backdrops are loaded only
-when their style is selected, so the page's own background is all a visitor
-downloads unless they go looking.
+background colour. The backdrops are loaded only when their style is selected,
+so the page's own background is all a visitor downloads unless they go looking.
 
 The christmas and octopus backdrops are rendered by TerminalStyles' scripts from
 the [ascii-magic-art](https://github.com/kailashsr38/ascii-magic-art) pieces by
 ASCII Magic ([christmas-tree](https://www.ascii-magic.com/ascii/christmas-tree),
-[octopus](https://www.ascii-magic.com/ascii/octopus)). The koholint backdrop is
-the opening scene of Link's Awakening (Link on driftwood at sea), a game still,
-and skyline is a pixel-art night city; neither carries a signature or a stated
-source.
+[octopus](https://www.ascii-magic.com/ascii/octopus)). The originals are under
+the MIT License, Copyright (c) 2026 ASCII Magic (ascii-magic.com). The koholint
+backdrop is the opening scene of Link's Awakening (Link on driftwood at sea), a
+game still, and skyline is a pixel-art night city; neither carries a signature
+or a stated source.
 
-They are other people's work, used here as decoration:
+All of these backdrops are other people's work, used here as decoration:
 most of the pixel-art pieces carry their artists' signatures (several are by
 [anasabdin](https://anasabdin.itch.io/)), and the film and game stills remain
 the property of their rights holders. Nothing here is claimed as original art.
