@@ -41,6 +41,8 @@ afterEach(() => {
   padding = null;
   delete window.matchMedia;
   delete window.ResizeObserver;
+  // A click guard is module state on the shared window: release it, timer and all.
+  window.dispatchEvent(new Event('pointerdown'));
   jest.restoreAllMocks();
   jest.useRealTimers();
 });
@@ -391,6 +393,18 @@ test('a tap that closes the picker swallows the click the browser sends after it
   expect(clickBody()).toEqual({ result: true, reached: true });
 });
 
+test('a tap that ends the applied screen swallows the click the browser sends after it', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('item', 0));
+  settle();
+  pointerUp(rowOf('applied'));
+  expect(calls.onDone).toHaveBeenCalledTimes(1);
+  unmount();
+  expect(clickBody()).toEqual({ result: false, reached: false });
+  expect(clickBody()).toEqual({ result: true, reached: true });
+});
+
 test('the swallowed click is released by the next pointerdown or after a second', () => {
   mount('tokyonight');
   settle();
@@ -398,9 +412,11 @@ test('the swallowed click is released by the next pointerdown or after a second'
   settle();
   pointerUp(rowOf('applied'));
   unmount();
+  expect(jest.getTimerCount()).toBe(1);
   act(() => {
     window.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
   });
+  expect(jest.getTimerCount()).toBe(0);
   expect(clickBody().result).toBe(true);
 
   root = createRoot(host);
