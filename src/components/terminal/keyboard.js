@@ -12,9 +12,10 @@ export const isTypingTarget = (target) =>
 // Overlays stack, and nothing arbitrates between the listeners underneath them,
 // so without an explicit owner the dashboard and the style picker keep claiming
 // the same bare letters the overlay on top is trying to read.
-// allowTyping is for a foreground overlay that owns the keyboard outright: the
-// style picker floats over a still-clickable buffer, so a focused field behind it
-// must not be able to swallow its Escape.
+// allowTyping is for a layer that owns the keyboard outright, such as the
+// full-window style picker: the editor under it is hidden, not unmounted, and a
+// field focused there may keep the focus while hidden, so a typing target must
+// not be able to swallow the picker's keys.
 export const useGlobalKeys = (handler, enabled = true, allowTyping = false) => {
   useEffect(() => {
     if (!enabled) return undefined;

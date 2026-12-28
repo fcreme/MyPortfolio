@@ -151,7 +151,8 @@ class ColourTests(unittest.TestCase):
 
 class BuildTests(unittest.TestCase):
     def test_every_style_keeps_text_readable(self):
-        data = json.load(open(os.path.join(HERE, 'tstyles-palettes.json')))
+        with open(os.path.join(HERE, 'tstyles-palettes.json'), encoding='utf-8') as f:
+            data = json.load(f)
         floors = {'--nvim-fg': 7.0, '--nvim-comment': 4.5, '--nvim-string': 4.0, '--nvim-keyword': 4.0,
                   '--nvim-function': 4.0, '--nvim-type': 4.0, '--tstyles-gray': 3.0,
                   '--tstyles-yellow': 3.0, '--tstyles-cyan': 3.0, '--tstyles-green': 3.0}

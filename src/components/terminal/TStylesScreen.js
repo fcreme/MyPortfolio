@@ -58,8 +58,11 @@ const continueRow = { kind: 'continue', segs: [{ text: CONTINUE_LINE, role: 'gre
  * it in a terminal, then the app's "Style applied" screen.
  *
  * In the menu, Up/Down move the highlight and preview that style, Enter keeps
- * it and Escape cancels. The applied screen prints the kept style's banner and
- * prompt with its cursor, and any key but a held one or a lone modifier ends it.
+ * it and Escape cancels. On a touch screen (a finger or a pen) a tap on a style
+ * previews it, a tap on the highlighted one keeps it and a tap on the keys row
+ * cancels. The applied screen prints the kept style's banner and prompt with
+ * its cursor; a tap, or any key but a held one or a lone modifier, ends it,
+ * and ':' also opens the editor's command line, as Neovim does at that prompt.
  * Rows and columns are measured, so the list scrolls the way the app's does in
  * a short window.
  */
@@ -67,10 +70,12 @@ const TStylesScreen = ({ themes, startId, touchStart = false, onPreview, onKeep,
   const reducedMotion = usePrefersReducedMotion();
   const [activeIndex] = useState(() => themes.findIndex((t) => t.id === startId));
   const [view, setView] = useState(() => ({ mode: 'menu', index: Math.max(activeIndex, 0) }));
-  // Keys read and move this, not `view`: two can arrive before React re-renders.
+  // Keys and taps read and move this, not `view`: two can arrive before React
+  // re-renders.
   const current = useRef(view);
   const ready = useRef(false);
-  // Starts as how the picker was opened; the first finger tap on it makes it true.
+  // Starts as how the picker was opened; the first tap on it (a finger or a
+  // pen) makes it true.
   const [touch, setTouch] = useState(touchStart);
   const [size, setSize] = useState({ rows: 0, columns: 0 });
   const rootRef = useRef(null);
@@ -79,7 +84,8 @@ const TStylesScreen = ({ themes, startId, touchStart = false, onPreview, onKeep,
   // The Enter that typed :tstyles, or kept a style, is still on its way to
   // window when the next phase mounts: React renders a real keypress's update
   // between listeners, so this screen's listener is attached in time to get it.
-  // A phase therefore takes keys only once it has been up for one macrotask.
+  // A phase therefore takes keys, and taps too, only once it has been up for
+  // one macrotask.
   useEffect(() => {
     ready.current = false;
     const timer = setTimeout(() => {
@@ -116,8 +122,10 @@ const TStylesScreen = ({ themes, startId, touchStart = false, onPreview, onKeep,
     return () => observer.disconnect();
   }, []);
 
-  // The transitions keys and taps share. Each ends its phase at once, before
-  // React has re-rendered, so one event cannot act twice.
+  // The transitions keys and taps share, acting at once rather than when React
+  // re-renders: go and moveTo update `current`, so a second key moves on from
+  // the first, and keep, cancel and done also close the gate (`ready`), so the
+  // event that ends a phase cannot act twice.
   const go = useCallback((next) => {
     current.current = next;
     setView(next);
