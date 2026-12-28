@@ -19,9 +19,9 @@ import PackageJsonView from './terminal/views/PackageJsonView';
 import HelpView from './terminal/views/HelpView';
 import { findFile } from './terminal/files';
 import { isTypingTarget } from './terminal/keyboard';
-import TStyles from './terminal/TStyles';
+import TStylesScreen from './terminal/TStylesScreen';
 import Backdrop from './terminal/Backdrop';
-import { isTheme, themeById, DEFAULT_THEME } from './terminal/themes';
+import { isTheme, themeById, DEFAULT_THEME, PICKER_THEMES } from './terminal/themes';
 // Cascadia Code is what every TerminalStyles style names as its font. The
 // variable build carries 200-700 in one file, and unicode-range means only the
 // latin subset (47 KB) is fetched for this page.
@@ -276,12 +276,19 @@ const NeovimTerminal = () => {
 
   const handleTstylesPreview = useCallback((id) => setTheme(id), []);
 
-  const handleTstylesCommit = useCallback((id) => {
+  // Saved here rather than by the effect above, which waits for the picker to
+  // close: the "Style applied" screen that follows is still the picker.
+  const handleTstylesKeep = useCallback((id) => {
     themeBeforePicker.current = null;
     setTheme(id);
-    setTstylesOpen(false);
-    showCommandEcho(`:colorscheme ${id}`);
-  }, [showCommandEcho]);
+    try {
+      localStorage.setItem('nvim-theme', id);
+    } catch {
+      // Storage blocked — the theme still applies for this session.
+    }
+  }, []);
+
+  const handleTstylesDone = useCallback(() => setTstylesOpen(false), []);
 
   const handleTstylesCancel = useCallback(() => {
     const previous = themeBeforePicker.current;
@@ -561,8 +568,20 @@ const NeovimTerminal = () => {
       )}
 
       {appPhase === 'editor' && (
-        <div className="nvim-terminal">
+        <div className={`nvim-terminal${tstylesOpen ? ' nvim-terminal--shell' : ''}`}>
           <TitleBar />
+          {/* Neovim hands the window to the picker: the editor below is hidden,
+              not unmounted, so the buffer does not replay its animation. */}
+          {tstylesOpen && (
+            <TStylesScreen
+              themes={PICKER_THEMES}
+              startId={themeBeforePicker.current ?? theme}
+              onPreview={handleTstylesPreview}
+              onKeep={handleTstylesKeep}
+              onCancel={handleTstylesCancel}
+              onDone={handleTstylesDone}
+            />
+          )}
           <div className="nvim-editor-area">
             <div
               className={`sidebar-overlay${sidebarOpen && isMobile ? ' visible' : ''}`}
@@ -617,15 +636,6 @@ const NeovimTerminal = () => {
             {sidebarOpen ? '✕' : '☰'}
           </button>
         </div>
-      )}
-
-      {tstylesOpen && (
-        <TStyles
-          startedOn={theme}
-          onPreview={handleTstylesPreview}
-          onCommit={handleTstylesCommit}
-          onCancel={handleTstylesCancel}
-        />
       )}
 
       {telescopeOpen && (

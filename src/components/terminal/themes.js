@@ -12,15 +12,11 @@ const EDITOR_LOOK = {
   retro: false,
 };
 
-/**
- * The editor's own colourschemes, hand-written in NeovimTerminal.css.
- * Swatches are that theme's tag / function / type colours, so the dots in the
- * picker are the palette rather than a guess at it.
- */
+/** The editor's own colourschemes, hand-written in NeovimTerminal.css. */
 export const EDITOR_THEMES = [
-  { id: 'tokyonight', blurb: 'Cool blues & purples', swatch: ['#f87171', '#fbbf24', '#60a5fa'], ...EDITOR_LOOK },
-  { id: 'gruvbox', blurb: 'Warm browns & oranges', swatch: ['#fb4934', '#b8bb26', '#fabd2f'], ...EDITOR_LOOK },
-  { id: 'catppuccin', blurb: 'Soft pastels (mocha)', swatch: ['#f38ba8', '#f9e2af', '#89b4fa'], ...EDITOR_LOOK },
+  { id: 'tokyonight', ...EDITOR_LOOK },
+  { id: 'gruvbox', ...EDITOR_LOOK },
+  { id: 'catppuccin', ...EDITOR_LOOK },
 ];
 
 /** The styles the TerminalStyles picker lists, in the app's order. */
@@ -38,8 +34,3 @@ export const isTheme = (id) => THEMES.some((t) => t.id === id);
 /** The theme named `id`, or the default theme when there is none. */
 export const themeById = (id) =>
   THEMES.find((t) => t.id === id) ?? THEMES.find((t) => t.id === DEFAULT_THEME);
-
-export const themeIndex = (id) => {
-  const i = THEMES.findIndex((t) => t.id === id);
-  return i === -1 ? 0 : i;
-};
