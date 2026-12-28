@@ -104,6 +104,8 @@ const NeovimTerminal = () => {
   const [commandMode, setCommandMode] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [tstylesOpen, setTstylesOpen] = useState(false);
+  // Whether a finger opened the picker, so it starts on the tap instructions.
+  const [tstylesTouch, setTstylesTouch] = useState(false);
   // What to fall back to if the picker is dismissed instead of confirmed.
   const themeBeforePicker = useRef(null);
   const [theme, setTheme] = useState(readStoredTheme);
@@ -229,6 +231,7 @@ const NeovimTerminal = () => {
     if (trimmed.toLowerCase() === 'tstyles') {
       showCommandEcho(':tstyles');
       themeBeforePicker.current = theme;
+      setTstylesTouch(false);
       setTstylesOpen(true);
       return;
     }
@@ -269,8 +272,9 @@ const NeovimTerminal = () => {
     showCommandEcho(`E492: Not an editor command: ${trimmed}`, 3000);
   }, [showCommandEcho, theme]);
 
-  const openTstyles = useCallback(() => {
+  const openTstyles = useCallback((opts) => {
     themeBeforePicker.current = theme;
+    setTstylesTouch(opts?.touch === true);
     setTstylesOpen(true);
   }, [theme]);
 
@@ -586,6 +590,7 @@ const NeovimTerminal = () => {
             <TStylesScreen
               themes={PICKER_THEMES}
               startId={themeBeforePicker.current ?? theme}
+              touchStart={tstylesTouch}
               onPreview={handleTstylesPreview}
               onKeep={handleTstylesKeep}
               onCancel={handleTstylesCancel}

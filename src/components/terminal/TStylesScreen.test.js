@@ -1,7 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import TStylesScreen from './TStylesScreen';
-import { CONTINUE_LINE } from './tstyles/picker';
+import { CONTINUE_LINE, KEYS_LINE, TOUCH_KEYS_LINE } from './tstyles/picker';
 
 window.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -47,8 +47,8 @@ afterEach(() => {
 
 // root.render is React's own, which the Testing Library rule takes for its render().
 // eslint-disable-next-line testing-library/no-unnecessary-act
-const mount = (startId) => act(() => {
-  root.render(<TStylesScreen themes={THEMES} startId={startId} {...calls} />);
+const mount = (startId, extra = {}) => act(() => {
+  root.render(<TStylesScreen themes={THEMES} startId={startId} {...calls} {...extra} />);
 });
 const unmount = () => {
   act(() => root.unmount());
@@ -289,4 +289,134 @@ test('unmounting leaves no timer or observer behind', () => {
   unmount();
   expect(jest.getTimerCount()).toBe(0);
   expect(observers[0].targets).toEqual([]);
+});
+
+// jsdom 16 has no PointerEvent: build one with the pointerType React copies.
+const pointerUp = (el, pointerType = 'touch') => act(() => {
+  const e = new MouseEvent('pointerup', { bubbles: true, cancelable: true });
+  Object.defineProperty(e, 'pointerType', { value: pointerType });
+  el.dispatchEvent(e);
+});
+const rowOf = (kind, index) => rowEls().find((r) => r.dataset.kind === kind
+  && (index === undefined || r.dataset.index === String(index)));
+const clickBody = () => {
+  const seen = jest.fn();
+  document.addEventListener('click', seen);
+  const result = document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  document.removeEventListener('click', seen);
+  return { result, reached: seen.mock.calls.length > 0 };
+};
+
+test('a touch tap on another style moves the highlight and previews it', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('item', 2));
+  expect(calls.onPreview.mock.calls).toEqual([['marquee']]);
+  expect(highlighted().map((r) => r.dataset.index)).toEqual(['2']);
+  expect(calls.onKeep).not.toHaveBeenCalled();
+});
+
+test('a touch tap on the highlighted style keeps it and leaves the applied screen up', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('item', 0));
+  expect(calls.onKeep.mock.calls).toEqual([['christmas']]);
+  expect(screenEl().dataset.mode).toBe('applied');
+  expect(calls.onDone).not.toHaveBeenCalled();
+});
+
+test('on the applied screen a tap ends it, once the phase has been up for a macrotask', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('item', 0));
+  pointerUp(screenEl());
+  expect(calls.onDone).not.toHaveBeenCalled();
+  settle();
+  pointerUp(rowOf('applied'));
+  expect(calls.onDone).toHaveBeenCalledTimes(1);
+  pointerUp(screenEl());
+  expect(calls.onDone).toHaveBeenCalledTimes(1);
+});
+
+test('a touch tap on the keys row cancels', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('keys'));
+  expect(calls.onCancel).toHaveBeenCalledTimes(1);
+  pointerUp(rowOf('keys'));
+  expect(calls.onCancel).toHaveBeenCalledTimes(1);
+});
+
+test('taps before the menu is ready, and mouse or pen pointerups, do nothing', () => {
+  mount('tokyonight');
+  pointerUp(rowOf('item', 2));
+  settle();
+  pointerUp(rowOf('item', 2), 'mouse');
+  pointerUp(rowOf('item', 0), 'pen');
+  pointerUp(rowOf('keys'), 'mouse');
+  expect(calls.onPreview).not.toHaveBeenCalled();
+  expect(calls.onKeep).not.toHaveBeenCalled();
+  expect(calls.onCancel).not.toHaveBeenCalled();
+  expect(texts()[2]).toBe(`  ${KEYS_LINE}`);
+});
+
+test('a tap on any other row only switches the keys row to the tap instructions', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('header'));
+  expect(texts()[2]).toBe(`  ${TOUCH_KEYS_LINE}`);
+  expect(calls.onPreview).not.toHaveBeenCalled();
+  expect(calls.onKeep).not.toHaveBeenCalled();
+  expect(calls.onCancel).not.toHaveBeenCalled();
+});
+
+test('the keys row shows the tap line from the start when opened by a tap, else after the first tap', () => {
+  mount('tokyonight', { touchStart: true });
+  expect(texts()[2]).toBe(`  ${TOUCH_KEYS_LINE}`);
+  unmount();
+  root = createRoot(host);
+  mount('tokyonight', { touchStart: false });
+  expect(texts()[2]).toBe(`  ${KEYS_LINE}`);
+  settle();
+  pointerUp(rowOf('item', 1));
+  expect(texts()[2]).toBe(`  ${TOUCH_KEYS_LINE}`);
+});
+
+test('a tap that closes the picker swallows the click the browser sends after it', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('keys'));
+  unmount();
+  expect(clickBody()).toEqual({ result: false, reached: false });
+  expect(clickBody()).toEqual({ result: true, reached: true });
+});
+
+test('the swallowed click is released by the next pointerdown or after a second', () => {
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('item', 0));
+  settle();
+  pointerUp(rowOf('applied'));
+  unmount();
+  act(() => {
+    window.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+  });
+  expect(clickBody().result).toBe(true);
+
+  root = createRoot(host);
+  mount('tokyonight');
+  settle();
+  pointerUp(rowOf('keys'));
+  unmount();
+  act(() => jest.advanceTimersByTime(999));
+  expect(jest.getTimerCount()).toBe(1);
+  act(() => jest.advanceTimersByTime(1));
+  expect(clickBody().result).toBe(true);
+});
+
+test('keys never install the click guard', () => {
+  mount('tokyonight');
+  settle();
+  press('Escape');
+  expect(clickBody().result).toBe(true);
 });

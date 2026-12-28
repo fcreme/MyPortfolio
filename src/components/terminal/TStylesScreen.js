@@ -26,6 +26,31 @@ const segStyle = (seg) => {
 
 const PROBE = '0000000000';
 
+// A phone sends a compatibility click after the pointerup, and the browser
+// hit-tests it once this screen is gone: it would land on the page under the
+// finger. A tap that closes the picker swallows that one click. The guard
+// outlives the screen's unmount; it ends at the click, the next pointerdown or
+// after a second, whichever comes first.
+let releaseClickGuard = null;
+const swallowNextClick = () => {
+  if (releaseClickGuard) releaseClickGuard();
+  const onClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    releaseClickGuard();
+  };
+  const timer = setTimeout(() => releaseClickGuard(), 1000);
+  const release = () => {
+    window.removeEventListener('click', onClick, true);
+    window.removeEventListener('pointerdown', release, true);
+    clearTimeout(timer);
+    if (releaseClickGuard === release) releaseClickGuard = null;
+  };
+  releaseClickGuard = release;
+  window.addEventListener('click', onClick, true);
+  window.addEventListener('pointerdown', release, true);
+};
+
 const continueRow = { kind: 'continue', segs: [{ text: CONTINUE_LINE, role: 'green' }] };
 
 /**
@@ -38,13 +63,15 @@ const continueRow = { kind: 'continue', segs: [{ text: CONTINUE_LINE, role: 'gre
  * Rows and columns are measured, so the list scrolls the way the app's does in
  * a short window.
  */
-const TStylesScreen = ({ themes, startId, onPreview, onKeep, onCancel, onDone }) => {
+const TStylesScreen = ({ themes, startId, touchStart = false, onPreview, onKeep, onCancel, onDone }) => {
   const reducedMotion = usePrefersReducedMotion();
   const [activeIndex] = useState(() => themes.findIndex((t) => t.id === startId));
   const [view, setView] = useState(() => ({ mode: 'menu', index: Math.max(activeIndex, 0) }));
   // Keys read and move this, not `view`: two can arrive before React re-renders.
   const current = useRef(view);
   const ready = useRef(false);
+  // Starts as how the picker was opened; the first finger tap on it makes it true.
+  const [touch, setTouch] = useState(touchStart);
   const [size, setSize] = useState({ rows: 0, columns: 0 });
   const rootRef = useRef(null);
   const probeRef = useRef(null);
@@ -89,37 +116,66 @@ const TStylesScreen = ({ themes, startId, onPreview, onKeep, onCancel, onDone })
     return () => observer.disconnect();
   }, []);
 
+  // The transitions keys and taps share. Each ends its phase at once, before
+  // React has re-rendered, so one event cannot act twice.
+  const go = useCallback((next) => {
+    current.current = next;
+    setView(next);
+  }, []);
+  const keep = useCallback(() => {
+    ready.current = false;
+    go({ mode: 'applied', index: current.current.index });
+    onKeep(themes[current.current.index].id);
+  }, [themes, go, onKeep]);
+  const cancel = useCallback(() => {
+    ready.current = false;
+    onCancel();
+  }, [onCancel]);
+  const done = useCallback(() => {
+    ready.current = false;
+    onDone();
+  }, [onDone]);
+  const moveTo = useCallback((next) => {
+    if (next === current.current.index) return;
+    go({ mode: current.current.mode, index: next });
+    onPreview(themes[next].id);
+  }, [themes, go, onPreview]);
+
   const handleKey = useCallback((e) => {
     if (!ready.current) return;
     const { mode, index } = current.current;
-    const go = (next) => {
-      current.current = next;
-      setView(next);
-    };
-    // Ending a phase stops keys at once, before React has re-rendered.
     if (mode === 'applied') {
-      if (!isContinueKey(e)) return;
-      ready.current = false;
-      onDone();
+      if (isContinueKey(e)) done();
       return;
     }
     const action = menuAction(e);
     if (!action) return;
     e.preventDefault();
-    if (action === 'cancel') {
-      ready.current = false;
-      onCancel();
-    } else if (action === 'keep') {
-      ready.current = false;
-      go({ mode: 'applied', index });
-      onKeep(themes[index].id);
-    } else {
-      const next = stepIndex(index, action === 'up' ? -1 : 1, themes.length);
-      if (next === index) return;
-      go({ mode, index: next });
-      onPreview(themes[next].id);
+    if (action === 'cancel') cancel();
+    else if (action === 'keep') keep();
+    else moveTo(stepIndex(index, action === 'up' ? -1 : 1, themes.length));
+  }, [themes, keep, cancel, done, moveTo]);
+
+  const handlePointerUp = (e) => {
+    if (e.pointerType !== 'touch' || !ready.current) return;
+    setTouch(true);
+    const { mode, index } = current.current;
+    if (mode === 'applied') {
+      swallowNextClick();
+      done();
+      return;
     }
-  }, [themes, onPreview, onKeep, onCancel, onDone]);
+    const row = e.target.closest('.tstyles-screen-row');
+    const kind = row?.dataset.kind;
+    if (kind === 'keys') {
+      swallowNextClick();
+      cancel();
+    } else if (kind === 'item') {
+      const tapped = Number(row.dataset.index);
+      if (tapped === index) keep();
+      else moveTo(tapped);
+    }
+  };
 
   useGlobalKeys(handleKey, true, true);
 
@@ -127,7 +183,7 @@ const TStylesScreen = ({ themes, startId, onPreview, onKeep, onCancel, onDone })
   let rows;
   let cursorClass;
   if (mode === 'menu') {
-    rows = menuRows({ themes, index, activeIndex, windowRows: size.rows, columns: size.columns, touch: false });
+    rows = menuRows({ themes, index, activeIndex, windowRows: size.rows, columns: size.columns, touch });
   } else {
     const kept = themes[index];
     rows = [...appliedRows(kept, size.rows), continueRow];
@@ -135,7 +191,7 @@ const TStylesScreen = ({ themes, startId, onPreview, onKeep, onCancel, onDone })
   }
 
   return (
-    <div className="tstyles-screen" data-mode={mode} ref={rootRef}>
+    <div className="tstyles-screen" data-mode={mode} ref={rootRef} onPointerUp={handlePointerUp}>
       <span className="tstyles-screen-probe" ref={probeRef} aria-hidden="true">{PROBE}</span>
       {rows.map((row, i) => (
         <div key={i} className="tstyles-screen-row" data-kind={row.kind} data-index={row.index}>

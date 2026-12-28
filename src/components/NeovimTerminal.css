@@ -1647,6 +1647,13 @@
   background: var(--nvim-bg-transparent);
 }
 
+/* 55 columns fit at 360px: the 16px is the two 8px sides. */
+@media (max-width: 768px) {
+  .tstyles-screen {
+    font-size: min(13px, calc((100vw - 16px) / 33));
+  }
+}
+
 /* Ten zeros, measured for the character width and the line height. */
 .tstyles-screen-probe {
   position: absolute;
