@@ -1688,28 +1688,6 @@
   animation: none;
 }
 
-/* The ":tstyles" mention in projects.tsx is pressable, so a phone can reach
-   the picker without a way to type a colon. Its dashed underline is this
-   span's own border, which the scrambling text inside can't hide, so it
-   stays transparent until ProjectsView marks the text in (.is-ready). */
-.try-command {
-  cursor: pointer;
-  border-bottom: 1px dashed transparent;
-  transition: border-bottom-color 0.15s;
-}
-
-/* Before the hover rule: same specificity, so hover still wins. */
-.try-command.is-ready {
-  border-bottom-color: var(--nvim-border-stronger);
-}
-
-.try-command:hover,
-.try-command:focus-visible {
-  background: var(--nvim-bg-hover);
-  border-bottom-color: var(--nvim-string);
-  outline: none;
-}
-
 /* CRT look for the retro styles (kitty, phosphor): a static glow on all text
    and scan lines in the style's own background colour. */
 .nvim-bg-wrapper[data-retro="true"] :is(.nvim-terminal, .nvim-terminal *) {
