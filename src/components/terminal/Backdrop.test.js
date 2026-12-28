@@ -143,13 +143,55 @@ test('going back to the picture on top drops the load and changes nothing', asyn
   expect(layers()).toEqual([{ src: 'a.gif', state: 'shown', opacity: '1' }]);
 });
 
-test('a picture that fails to load is shown anyway', async () => {
+test('a picture that never loads (offline, a 404) keeps the old one up', async () => {
   show({ src: 'a.gif' });
-  show({ src: 'missing.gif' });
+  show({ src: 'missing.gif', opacity: 0.4 });
+  // A failed load leaves a broken image: complete, with no size.
+  Object.assign(images[0], { complete: true, naturalWidth: 0 });
+  await act(async () => images[0].fail(new Error('EncodingError')));
+  expect(jest.getTimerCount()).toBe(0);
+  advance(10000);
+  expect(layers()).toEqual([{ src: 'a.gif', state: 'shown', opacity: '1' }]);
+
+  // The next change still swaps as usual.
+  show({ src: 'b.gif', opacity: 0.4 });
+  Object.assign(images[1], { complete: true, naturalWidth: 640 });
+  await act(async () => images[1].load());
+  nextFrame();
+  advance(150);
+  expect(layers()).toEqual([{ src: 'b.gif', state: 'shown', opacity: '0.4' }]);
+});
+
+test('a decode() that rejects for a picture that did load still shows it', async () => {
+  show({ src: 'a.gif' });
+  show({ src: 'b.gif' });
+  Object.assign(images[0], { complete: true, naturalWidth: 640 });
   await act(async () => images[0].fail(new Error('EncodingError')));
   nextFrame();
   advance(150);
-  expect(layers().map((l) => l.src)).toEqual(['missing.gif']);
+  expect(layers().map((l) => l.src)).toEqual(['b.gif']);
+});
+
+test('without decode() (browsers before 2019) a load waits for onload, and onerror keeps the old picture', () => {
+  window.Image = class extends FakeImage {
+    constructor() {
+      super();
+      this.decode = undefined;
+    }
+  };
+  show({ src: 'a.gif' });
+  show({ src: 'missing.gif' });
+  expect(images.map((i) => i.src)).toEqual(['missing.gif']);
+  act(() => images[0].onerror());
+  advance(10000);
+  expect(layers().map((l) => l.src)).toEqual(['a.gif']);
+
+  show({ src: 'b.gif' });
+  expect(layers().map((l) => l.src)).toEqual(['a.gif']);
+  act(() => images[1].onload());
+  nextFrame();
+  advance(150);
+  expect(layers().map((l) => l.src)).toEqual(['b.gif']);
 });
 
 test('without a next frame (a background tab) the old picture stays up', async () => {

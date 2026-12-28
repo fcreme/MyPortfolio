@@ -7,9 +7,10 @@ const FADE_MS = 150;
 /**
  * The picture behind the whole window, swapped so that a theme change never
  * shows a dark frame: the old picture stays up until the new one has loaded,
- * the new one fades in over it, and only after that does the old one go. While
- * the style picker is open a change first waits `settleMs` for the highlight
- * to rest, so arrowing past a style downloads nothing.
+ * the new one fades in over it, and only after that does the old one go. If
+ * the new one fails to load, the old one stays. While the style picker is
+ * open a change first waits `settleMs` for the highlight to rest, so arrowing
+ * past a style downloads nothing.
  *
  * Layers run bottom to top. The top one is `entering` (on top at opacity 0,
  * waiting a frame so the fade has a 0 to start from) or `shown`; when it turns
@@ -42,10 +43,27 @@ const Backdrop = ({ src, opacity, position, settleMs }) => {
       topSrc.current = src;
       setLayers((prev) => (still ? [layer] : [...prev, layer]));
     };
+    // A picture that never arrived (offline, or a hashed file a redeploy has
+    // since removed) would paint nothing while the old one fades out under it,
+    // so the old one stays up. A later change of picture tries again.
+    const fail = () => {
+      if (cancelled) return;
+      img = null;
+    };
     const load = () => {
-      img = new Image();
-      img.src = src;
-      img.decode().then(land, land); // a picture that fails to decode is shown anyway
+      const pic = new Image();
+      img = pic;
+      if (typeof pic.decode !== 'function') {
+        // Browsers from before 2019 have no decode().
+        pic.onload = land;
+        pic.onerror = fail;
+        pic.src = src;
+        return;
+      }
+      pic.src = src;
+      // decode() can also reject for a picture that did load, which paints
+      // fine: only one with no pixels at all keeps the old one up.
+      pic.decode().then(land, () => (pic.complete && pic.naturalWidth > 0 ? land() : fail()));
     };
 
     let timer = null;
