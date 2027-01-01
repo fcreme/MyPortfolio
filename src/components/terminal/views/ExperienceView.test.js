@@ -1,5 +1,14 @@
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import fs from 'fs';
 import path from 'path';
+import ExperienceView from './ExperienceView';
+
+// LinkPreview's hover card loads @radix-ui/primitive/is-development, which only the
+// package's exports map defines. Jest 27 can't read exports maps, so the jest section of
+// package.json points that import at the file a resolver without a development flag picks.
+
+window.IS_REACT_ACT_ENVIRONMENT = true;
 
 const CERTS_DIR = path.resolve(__dirname, '../../../../public/certs');
 
@@ -36,5 +45,93 @@ describe('certificate pictures', () => {
       expect({ name, ...webpSize(bytes) }).toEqual({ name, width: 480, height: 371 });
       expect({ name, small: bytes.byteLength < 40 * 1024 }).toEqual({ name, small: true });
     }
+  });
+});
+
+// What each certification should read and where it should lead, newest first.
+const CERTIFICATIONS = [
+  { title: 'Introduction to subagents', date: 'Jun 2026', url: 'https://verify.skilljar.com/c/d6ia5bnsxvs4' },
+  { title: 'Model Context Protocol: Advanced Topics', date: 'Feb 2026', url: 'https://verify.skilljar.com/c/xjqpnkw35afc' },
+  { title: 'Introduction to Model Context Protocol', date: 'Feb 2026', url: 'https://verify.skilljar.com/c/x9dv4ys6mrhk' },
+  { title: 'Claude Code in Action', date: 'Jan 2026', url: 'https://verify.skilljar.com/c/w54pnzj343bu' },
+  { title: 'Claude 101', date: 'Feb 2026', url: 'https://verify.skilljar.com/c/bxmty8hsg3q7' },
+];
+
+describe('certification links', () => {
+  let host;
+  let root;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    // jsdom has neither; the letter animation asks both whether to run.
+    window.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() { return []; }
+    };
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    delete window.IntersectionObserver;
+    delete window.matchMedia;
+    jest.useRealTimers();
+  });
+
+  const mount = ({ reducedMotion = false } = {}) => {
+    window.matchMedia = jest.fn(() => ({ matches: reducedMotion, addEventListener() {}, removeEventListener() {} }));
+    // root.render is React's own, which the Testing Library rule takes for its render().
+    // eslint-disable-next-line testing-library/no-unnecessary-act
+    act(() => {
+      root.render(<ExperienceView />);
+    });
+  };
+
+  // Runs the letter animation to its end, 50 ms at a time: React applies each step's
+  // state when act returns, and the next timers start from that state.
+  const typeIn = () => {
+    for (let i = 0; i < 1000 && jest.getTimerCount() > 0; i += 1) {
+      act(() => {
+        jest.advanceTimersByTime(50);
+      });
+    }
+    expect(jest.getTimerCount()).toBe(0);
+  };
+
+  const certLinks = () => [...host.querySelectorAll('a[href^="https://verify.skilljar.com/"]')];
+  const readiness = () => certLinks().map((a) => [a.style.pointerEvents, a.classList.contains('is-ready')]);
+
+  test('lists the five certifications newest first, each opening its verification page in a new tab', () => {
+    mount();
+    typeIn();
+    const links = certLinks();
+    expect(links.map((a) => a.textContent)).toEqual(CERTIFICATIONS.map((c) => c.title));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(CERTIFICATIONS.map((c) => c.url));
+    expect(links.map((a) => [a.target, a.rel])).toEqual(CERTIFICATIONS.map(() => ['_blank', 'noopener noreferrer']));
+    expect(links.map((a) => a.closest('.nvim-line').querySelector('.line-content').textContent))
+      .toEqual(CERTIFICATIONS.map((c) => `- ${c.title} — Anthropic, ${c.date}`));
+  });
+
+  test('a certification ignores the pointer and shows no underline until its title has typed in', () => {
+    mount();
+    expect(readiness()).toEqual(CERTIFICATIONS.map(() => ['none', false]));
+    typeIn();
+    expect(readiness()).toEqual(CERTIFICATIONS.map(() => ['', true]));
+  });
+
+  test('with reduced motion every certification is ready at once', () => {
+    mount({ reducedMotion: true });
+    expect(readiness()).toEqual(CERTIFICATIONS.map(() => ['', true]));
+  });
+
+  test('each certification warms its own certificate picture', () => {
+    mount();
+    expect(certLinks().map((a) => a.closest('.nvim-line').querySelector('img').getAttribute('src')))
+      .toEqual(PICTURES.map((name) => `/certs/${name}.webp`));
   });
 });

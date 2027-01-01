@@ -529,6 +529,17 @@
   color: var(--nvim-link-hover);
 }
 
+/* A certification's underline waits for its title: the letter animation starts from
+   blank spaces, and an underline under them is a line with nothing on it. */
+.syn-link.cert-link {
+  text-decoration-color: transparent;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.syn-link.cert-link.is-ready {
+  text-decoration-color: currentColor;
+}
+
 .syn-link-bracket {
   color: var(--nvim-fg-dimmer);
 }
