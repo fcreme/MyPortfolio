@@ -77,16 +77,16 @@ const AboutView = () => {
         <SpecialText speed={8} delay={next()}>{"I'm Felipe Cremerius, an AI Engineer who builds LLM-powered products"}</SpecialText>
       </Line>
       <Line n={l()}>
-        <SpecialText speed={8} delay={next()}>end to end. At Reino Ceramicos I built a multi-provider AI chatbot</SpecialText>
+        <SpecialText speed={8} delay={next()}>{"end to end. I've built a multi-provider AI chatbot (Anthropic,"}</SpecialText>
       </Line>
       <Line n={l()}>
-        <SpecialText speed={8} delay={next()}>(Anthropic, Gemini) from scratch, with MCP connections, tool</SpecialText>
+        <SpecialText speed={8} delay={next()}>Gemini) from scratch, with MCP connections, tool parameterization,</SpecialText>
       </Line>
       <Line n={l()}>
-        <SpecialText speed={8} delay={next()}>parameterization, and SAP HANA data, on a full-stack base of React,</SpecialText>
+        <SpecialText speed={8} delay={next()}>and SAP HANA data, on a full-stack base of React, Node.js, and</SpecialText>
       </Line>
       <Line n={l()}>
-        <SpecialText speed={8} delay={next()}>Node.js, and NestJS.</SpecialText>
+        <SpecialText speed={8} delay={next()}>NestJS.</SpecialText>
       </Line>
       <Empty n={l()} />
       <Line n={l()}>
