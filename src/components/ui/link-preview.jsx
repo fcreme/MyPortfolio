@@ -76,7 +76,8 @@ export const LinkPreview = ({
         </HoverCardPrimitive.Trigger>
 
         <HoverCardPrimitive.Content
-          className="[transform-origin:var(--radix-hover-card-content-transform-origin)]"
+          // link-preview-card lets the pointer pass through the card: see index.css.
+          className="link-preview-card [transform-origin:var(--radix-hover-card-content-transform-origin)]"
           side="top"
           align="center"
           sideOffset={10}>
@@ -100,7 +101,7 @@ export const LinkPreview = ({
                   x: translateX,
                 }}>
                 <div
-                  className="block p-1 bg-gray-900 border-2 border-cyan-500/50 shadow rounded-xl hover:border-cyan-400"
+                  className="block p-1 bg-gray-900 border-2 border-cyan-500/50 shadow rounded-xl"
                   style={{ fontSize: 0 }}>
                   {/* object-cover: the screenshots are ~2:1, the card is 1.6:1. */}
                   <img
