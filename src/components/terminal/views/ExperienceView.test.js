@@ -117,6 +117,15 @@ describe('certification links', () => {
       .toEqual(CERTIFICATIONS.map((c) => `- ${c.title} — Anthropic, ${c.date}`));
   });
 
+  test('lists the Harvard course first, as in progress, with no link or card', () => {
+    mount();
+    typeIn();
+    const course = certLinks()[0].closest('.nvim-line').previousElementSibling;
+    expect(course?.querySelector('.line-content')?.textContent)
+      .toBe('- Computer Science for Python Programming — HarvardX, in progress');
+    expect(course?.querySelector('a, img')).toBeNull();
+  });
+
   test('a certification ignores the pointer and shows no underline until its title has typed in', () => {
     mount();
     expect(readiness()).toEqual(CERTIFICATIONS.map(() => ['none', false]));

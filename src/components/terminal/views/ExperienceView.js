@@ -230,6 +230,12 @@ const ExperienceView = () => {
         <SpecialText speed={10} delay={next(0.01)} className="syn-heading">Certifications</SpecialText>
       </Line>
       <Empty n={l()} />
+      {/* Still in progress: no certificate yet, so no link or card. */}
+      <Line n={l()}>
+        <SpecialText speed={5} delay={next()} className="syn-list-marker">{'- '}</SpecialText>
+        <SpecialText speed={8} delay={next(0.01)}>Computer Science for Python Programming</SpecialText>
+        <SpecialText speed={5} delay={next(0.01)} className="syn-comment">{' — HarvardX, in progress'}</SpecialText>
+      </Line>
       {CERTIFICATIONS.map((cert, i) => (
         <Line key={cert.url} n={l()}>
           <SpecialText speed={5} delay={next()} className="syn-list-marker">{'- '}</SpecialText>
