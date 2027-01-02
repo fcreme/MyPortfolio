@@ -1,8 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Line, Empty } from '../Line';
 import { SpecialText } from '../../ui/special-text';
+import { LinkPreview } from '../../ui/link-preview';
+
+// Newest first. Each picture in public/certs is the certificate PDF from its
+// verification page, rendered at twice the card's size.
+const CERTIFICATIONS = [
+  { title: 'Introduction to subagents', date: 'Jun 2026', url: 'https://verify.skilljar.com/c/d6ia5bnsxvs4', image: 'introduction-to-subagents' },
+  { title: 'Model Context Protocol: Advanced Topics', date: 'Feb 2026', url: 'https://verify.skilljar.com/c/xjqpnkw35afc', image: 'mcp-advanced-topics' },
+  { title: 'Introduction to Model Context Protocol', date: 'Feb 2026', url: 'https://verify.skilljar.com/c/x9dv4ys6mrhk', image: 'introduction-to-mcp' },
+  { title: 'Claude Code in Action', date: 'Jan 2026', url: 'https://verify.skilljar.com/c/w54pnzj343bu', image: 'claude-code-in-action' },
+  { title: 'Claude 101', date: 'Feb 2026', url: 'https://verify.skilljar.com/c/bxmty8hsg3q7', image: 'claude-101' },
+];
 
 const ExperienceView = () => {
+  // Which certification titles have finished typing in, by index: a link stays inert until then.
+  const [certReady, setCertReady] = useState({});
   let n = 0;
   const l = () => ++n;
   let d = 0;
@@ -217,26 +230,28 @@ const ExperienceView = () => {
         <SpecialText speed={10} delay={next(0.01)} className="syn-heading">Certifications</SpecialText>
       </Line>
       <Empty n={l()} />
-      <Line n={l()}>
-        <SpecialText speed={5} delay={next()} className="syn-list-marker">{'- '}</SpecialText>
-        <SpecialText speed={8} delay={next(0.01)} className="syn-bold">Model Context Protocol: Advanced Topics</SpecialText>
-        <SpecialText speed={5} delay={next(0.01)} className="syn-comment">{' — Anthropic, Feb 2026'}</SpecialText>
-      </Line>
-      <Line n={l()}>
-        <SpecialText speed={5} delay={next()} className="syn-list-marker">{'- '}</SpecialText>
-        <SpecialText speed={8} delay={next(0.01)} className="syn-bold">Introduction to Model Context Protocol</SpecialText>
-        <SpecialText speed={5} delay={next(0.01)} className="syn-comment">{' — Anthropic, Feb 2026'}</SpecialText>
-      </Line>
-      <Line n={l()}>
-        <SpecialText speed={5} delay={next()} className="syn-list-marker">{'- '}</SpecialText>
-        <SpecialText speed={8} delay={next(0.01)} className="syn-bold">Claude Code in Action</SpecialText>
-        <SpecialText speed={5} delay={next(0.01)} className="syn-comment">{' — Anthropic, Jan 2026'}</SpecialText>
-      </Line>
-      <Line n={l()}>
-        <SpecialText speed={5} delay={next()} className="syn-list-marker">{'- '}</SpecialText>
-        <SpecialText speed={8} delay={next(0.01)} className="syn-bold">Claude 101</SpecialText>
-        <SpecialText speed={5} delay={next(0.01)} className="syn-comment">{' — Anthropic, Feb 2026'}</SpecialText>
-      </Line>
+      {CERTIFICATIONS.map((cert, i) => (
+        <Line key={cert.url} n={l()}>
+          <SpecialText speed={5} delay={next()} className="syn-list-marker">{'- '}</SpecialText>
+          <LinkPreview
+            url={cert.url}
+            newTab
+            imageSrc={`${process.env.PUBLIC_URL}/certs/${cert.image}.webp`}
+            // The certificate's 792 x 612 pt page, scaled down.
+            width={240}
+            height={185}
+            className={certReady[i] ? 'syn-link cert-link is-ready' : 'syn-link cert-link'}
+            disabled={!certReady[i]}>
+            <SpecialText
+              speed={8}
+              delay={next(0.01)}
+              onComplete={() => setCertReady((prev) => ({ ...prev, [i]: true }))}>
+              {cert.title}
+            </SpecialText>
+          </LinkPreview>
+          <SpecialText speed={5} delay={next(0.01)} className="syn-comment">{` — Anthropic, ${cert.date}`}</SpecialText>
+        </Line>
+      ))}
     </div>
   );
 };

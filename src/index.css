@@ -104,3 +104,11 @@ body {
   background: #264f78;
   color: white;
 }
+
+/* A link preview's card is only a picture, so the pointer passes through it. A card opens
+   above its link, and in a list it covers the links above: catching the pointer there
+   would keep it open and leave those links out of reach. Radix positions the card in
+   this wrapper, which would catch the pointer too. */
+[data-radix-popper-content-wrapper]:has(.link-preview-card) {
+  pointer-events: none;
+}

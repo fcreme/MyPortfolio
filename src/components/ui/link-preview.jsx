@@ -3,6 +3,16 @@ import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { cn } from "../../lib/utils";
 
+// Whether the browser counts an element's focus as keyboard focus, the kind it draws a
+// focus ring for. A browser without :focus-visible keeps the old behaviour: any focus counts.
+const isKeyboardFocus = (element) => {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+};
+
 /**
  * A link that reveals a screenshot on hover, tilting slightly toward the
  * cursor. `url` may be omitted for a project with no live site — the preview
@@ -46,6 +56,12 @@ export const LinkPreview = ({
         }}>
         <HoverCardPrimitive.Trigger
           onMouseMove={disabled ? undefined : handleMouseMove}
+          // The card opens on focus, for keyboard users. A tap focuses the link as well, and
+          // the card would still be showing when the visitor came back from the page the tap
+          // opened, so a focus from a tap or a click leaves it to hover.
+          onFocus={(event) => {
+            if (!isKeyboardFocus(event.currentTarget)) event.preventDefault();
+          }}
           // text-current inherits the buffer's colour: nothing in the app ever sets a
           // `dark` class, so a dark: variant would leave this black on a black terminal.
           className={cn("text-current", className)}
@@ -60,7 +76,8 @@ export const LinkPreview = ({
         </HoverCardPrimitive.Trigger>
 
         <HoverCardPrimitive.Content
-          className="[transform-origin:var(--radix-hover-card-content-transform-origin)]"
+          // link-preview-card lets the pointer pass through the card: see index.css.
+          className="link-preview-card [transform-origin:var(--radix-hover-card-content-transform-origin)]"
           side="top"
           align="center"
           sideOffset={10}>
@@ -84,7 +101,7 @@ export const LinkPreview = ({
                   x: translateX,
                 }}>
                 <div
-                  className="block p-1 bg-gray-900 border-2 border-cyan-500/50 shadow rounded-xl hover:border-cyan-400"
+                  className="block p-1 bg-gray-900 border-2 border-cyan-500/50 shadow rounded-xl"
                   style={{ fontSize: 0 }}>
                   {/* object-cover: the screenshots are ~2:1, the card is 1.6:1. */}
                   <img
